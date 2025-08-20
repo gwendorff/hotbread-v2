@@ -87,9 +87,9 @@ var shSched = false // Show scheduling of slices, words, etc.
 var shCtrl = false // Show control of data
 var maxWordsPerSlice = 5 // If the lesson has no header, put a limit on words per slice.
 
-import { animate } from 'animejs'
-import WaveSurfer from "wavesurfer.js"
 import { EventBus } from "../services/event-bus.js"
+import useAudioPlayer from "../composables/useAudioPlayer"
+import AnimationManager from "../services/animations/AnimationManager"
 
 var lessonFromGSheet = { hasHeader: false, slices: [], index: '' }
 var lessonIndex = ''
@@ -111,7 +111,7 @@ var sheetCount = 0
 var sheet
 var arrSheets = []
 
-var animation
+var animation // legacy ref, maintained for minimal changes
 
 function keyOK (argCollection, argProperty) {
   return Object.keys(argCollection).includes(argProperty)
@@ -298,6 +298,8 @@ export default {
   name: 'PageIndex',
   data () {
     return {
+      audio: null,
+      animMgr: null,
       wavesurfer: null,
       isVoicePlaying: false,
       slice: currSlice,
@@ -330,6 +332,10 @@ export default {
   async mounted () {
 
 
+    // Initialize services/composables
+    this.audio = useAudioPlayer()
+    this.animMgr = new AnimationManager()
+
     // if (!this.checkData()) { return }
     // Create Wave Surfer.
     if (!this.wavesurfer) this.createWaveSurfer()
@@ -353,7 +359,9 @@ export default {
 
     EventBus.$on("voiceTrackChanged", volumeTrack => {
       // Voice volume changed.
-      this.wavesurfer.setVolume(volumeTrack / 100)
+      if (this.wavesurfer && this.wavesurfer.setVolume) {
+        this.wavesurfer.setVolume(volumeTrack / 100)
+      }
       this.volumeVoiceTrack = volumeTrack / 100
     })
 
@@ -865,19 +873,20 @@ export default {
 
     // Create waveform
     createWaveSurfer () {
-      this.wavesurfer = WaveSurfer.create({
-        container: "#waveform",
-        audioRate: 1.00, progressColor: 249,
+      // Use audio service to create and load
+      this.wavesurfer = this.audio.create('#waveform', {
+        audioRate: 1.00,
         normalize: true,
         waveColor: "#186cb5",
         cursorColor: "teal",
         progressColor: "teal",
         height: 70,
-        cursorWidth: 3, barWidth: 3,
+        cursorWidth: 3,
+        barWidth: 3,
         responsive: true,
         interact: false
-      });
-      this.wavesurfer.load(fileVoiceTrack);
+      })
+      this.audio.load(fileVoiceTrack)
     },
 
 
@@ -896,13 +905,13 @@ export default {
     playPause () {
       this.checkSoundtrack()
       if (this.isVoicePlaying) {
-        // I'm stopping. Clear timer.
-        clearTimeout(timerNextEvent)
-        this.isVoicePlaying = false
-        this.wavesurfer.pause()
+      // I'm stopping. Clear timer.
+      clearTimeout(timerNextEvent)
+      this.isVoicePlaying = false
+      this.wavesurfer.pause()
 
-        // Pause animation
-        animation.pause()
+      // Pause animation
+      if (this.animMgr) this.animMgr.pause()
       }
       else
       // I'm starting to play
@@ -1049,19 +1058,11 @@ export default {
       console.log("[HB] argSliceNumber/durThisBar: " + argSliceNumber.toFixed(0) + '/' + durThisBar.toFixed(2))
 
       if (argSliceNumber > 0) {
-        animation.pause()
-        animate(document.querySelectorAll('nav > div')[argSliceNumber - 1].children[0], {
-          ease: 'linear',
-          width: '100%',
-          duration: 0
-        })
+        if (this.animMgr) this.animMgr.fillPrevBar(this.$el, argSliceNumber)
       }
 
-      animation = animate(objTarget, {
-        ease: 'linear',
-        width: ['0%', '100%'],
-        duration: durThisBar
-      })
+      // Keep legacy var updated for minimal change
+      if (this.animMgr) animation = this.animMgr.playBar(this.$el, argSliceNumber, durThisBar)
 
     },
 

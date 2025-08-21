@@ -338,7 +338,7 @@ export default {
     },
     // Preferir slices del store si existen
     slicesData () {
-      return Array.isArray(this.lesson?.slices) && this.lesson.slices.length  this.lesson.slices : arrCurrentSlices
+      return Array.isArray(this.lesson?.slices) && this.lesson.slices.length ? this.lesson.slices : arrCurrentSlices
     },
     sliceMsg () {
       const sliceObj = this.slicesData[this.slice]

@@ -346,8 +346,6 @@ export default {
           }
         )
       }
-      // Mantener flags en estructura local de ejecución
-      arrCurrentSlices[argSlice].headerWordSelected = false
     },
 
     buildButtons (argSlice) {

@@ -80,6 +80,7 @@ import useAudioPlayer from "../../composables/useAudioPlayer"
 import AnimationManager from "../../services/animations/AnimationManager"
 import useLessonData from "../../composables/useLessonData"
 import { useLessonStore } from "../../stores/lessonStore"
+import { useAudioStore } from "../../stores/audioStore"
 
 // Debugging variables.
 var shSched = false
@@ -152,7 +153,7 @@ export default {
       animMgr: null,
       wavesurfer: null,
       lesson: null,
-      isVoicePlaying: false,
+      audioState: null,
       slice: currSlice,
       slicesBar: [],
       currWidth: 300,
@@ -184,6 +185,7 @@ export default {
     this.audio = useAudioPlayer()
     this.animMgr = new AnimationManager()
     this.lesson = useLessonStore()
+    this.audioState = useAudioStore()
     if (!this.wavesurfer) this.createWaveSurfer()
 
     EventBus.$on("musicTrackChanged", volumeTrack => {
@@ -222,7 +224,7 @@ export default {
 
       clearTimeout(timerNextEvent)
       this.wavesurfer.pause()
-      this.isVoicePlaying = false
+      this.audioState.setPlaying(false)
 
       arrCurrentSlices = []
       let thisSlice = {}
@@ -330,6 +332,10 @@ export default {
   },
 
   computed: {
+    isVoicePlaying: {
+      get () { return this.audioState?.isPlaying ?? false },
+      set (v) { this.audioState?.setPlaying(!!v) }
+    },
     sliceMsg () {
       if (this.keyOK(arrCurrentSlices[this.slice], "msg")) return arrCurrentSlices[this.slice].msg
       return ""
@@ -616,12 +622,18 @@ export default {
 
     nextSlice () {
       this.checkSoundtrack()
-      this.scheduleNextEvent(currSlice == (arrCurrentSlices.length - 1) ? 0 : currSlice + 1, 0, true)
+      if (this.lesson) this.lesson.nextSlice()
+      const target = this.lesson ? this.lesson.currentSliceIndex : (currSlice == (arrCurrentSlices.length - 1) ? 0 : currSlice + 1)
+      currSlice = target
+      this.scheduleNextEvent(target, 0, true)
     },
 
     prevSlice () {
       this.checkSoundtrack()
-      this.scheduleNextEvent(currSlice == 0 ? (arrCurrentSlices.length - 1) : (currSlice - 1), 0, true)
+      if (this.lesson) this.lesson.prevSlice()
+      const target = this.lesson ? this.lesson.currentSliceIndex : (currSlice == 0 ? (arrCurrentSlices.length - 1) : (currSlice - 1))
+      currSlice = target
+      this.scheduleNextEvent(target, 0, true)
     },
 
     activateWord (argSliceNumber, wordToPlay, wordJustPlayed) {

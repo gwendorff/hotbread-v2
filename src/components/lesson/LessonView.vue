@@ -336,8 +336,13 @@ export default {
       get () { return this.audioState?.isPlaying ?? false },
       set (v) { this.audioState?.setPlaying(!!v) }
     },
+    // Preferir slices del store si existen
+    slicesData () {
+      return Array.isArray(this.lesson?.slices) && this.lesson.slices.length  this.lesson.slices : arrCurrentSlices
+    },
     sliceMsg () {
-      if (this.keyOK(arrCurrentSlices[this.slice], "msg")) return arrCurrentSlices[this.slice].msg
+      const sliceObj = this.slicesData[this.slice]
+      if (sliceObj && this.keyOK(sliceObj, "msg")) return sliceObj.msg
       return ""
     }
   },
@@ -404,13 +409,14 @@ export default {
     },
 
     buildHeaderButtons (argSlice) {
+      const sliceObj = this.slicesData[argSlice]
       this.optionsBtnGroupHeader = []
       var maxColorRange = 7
       var minColorRange = 5
       var nextColor = minColorRange
       var incStep = 1
       var baseColor = colorPalette.btnHeaderBaseColor
-      for (var word = 0; word <= arrCurrentSlices[argSlice].words.length - 1; word++) {
+      for (var word = 0; word <= sliceObj.words.length - 1; word++) {
         nextColor = nextColor + incStep
         if (nextColor >= maxColorRange) { incStep = -1 }
         if (nextColor <= minColorRange) { incStep = 1 }
@@ -418,18 +424,20 @@ export default {
         this.optionsBtnGroupHeader.push(
           {
             value: word,
-            label: arrCurrentSlices[argSlice].words[word].text,
+            label: sliceObj.words[word].text,
             color: newColor,
             icon: 'directions_car'
           }
         )
       }
+      // Mantener flags en estructura local de ejecución
       arrCurrentSlices[argSlice].headerWordSelected = false
     },
 
     buildButtons (argSlice) {
+      const sliceObj = this.slicesData[argSlice]
       this.showHeader = false
-      if (currentLessonHasHeader && !arrCurrentSlices[argSlice].header) this.showHeader = true
+      if (currentLessonHasHeader && !sliceObj.header) this.showHeader = true
       this.arrButtonWords = []
       this.optionsBtnGroupWords = []
       var maxColorRange = 7
@@ -437,16 +445,16 @@ export default {
       var nextColor = minColorRange
       var incStep = 1
       var baseColor = colorPalette.btnBaseColor
-      for (var word = 0; word <= arrCurrentSlices[argSlice].words.length - 1; word++) {
+      for (var word = 0; word <= sliceObj.words.length - 1; word++) {
         nextColor = nextColor + incStep
         if (nextColor >= maxColorRange) { incStep = -1 }
         if (nextColor <= minColorRange) { incStep = 1 }
         var newColor = baseColor + nextColor
-        if (arrCurrentSlices[argSlice].words[word].text !== null) {
+        if (sliceObj.words[word].text !== null) {
           this.arrButtonWords.push(
             {
-              id: word, label: arrCurrentSlices[argSlice].words[word].text,
-              IPA: arrCurrentSlices[argSlice].words[word].IPA,
+              id: word, label: sliceObj.words[word].text,
+              IPA: sliceObj.words[word].IPA,
               color: newColor, origColor: newColor,
               selected: false,
               icon: 'directions_car'
@@ -460,11 +468,11 @@ export default {
               selected: false
             })
         }
-        if (arrCurrentSlices[argSlice].words[word].text !== null) {
+        if (sliceObj.words[word].text !== null) {
           this.optionsBtnGroupWords.push(
             {
               value: word,
-              label: arrCurrentSlices[argSlice].words[word].text,
+              label: sliceObj.words[word].text,
               color: newColor
             }
           )
@@ -477,6 +485,7 @@ export default {
             }
           )
         }
+        // Mantener flags en estructura local de ejecución
         arrCurrentSlices[argSlice].wordSelected = false
         arrCurrentSlices[argSlice].nextToPlay = -1
       }
@@ -560,17 +569,19 @@ export default {
     },
 
     showLesson (argSlice) {
-      if (this.arrayOK(arrCurrentSlices, argSlice)) {
-        if (this.keyOK(arrCurrentSlices[argSlice], "words")) {
-          if (arrCurrentSlices[argSlice].words.length > 0) { return true }
+      const slices = this.slicesData
+      if (this.arrayOK(slices, argSlice)) {
+        if (this.keyOK(slices[argSlice], "words")) {
+          if (slices[argSlice].words.length > 0) { return true }
         }
       }
       return false
     },
 
     showMsg (argSlice = 0) {
-      if (arrCurrentSlices[argSlice].msg === null) { return false }
-      else { return true }
+      const slices = this.slicesData
+      if (!this.arrayOK(slices, argSlice)) return false
+      return slices[argSlice].msg !== null
     },
 
     createWaveSurfer () {

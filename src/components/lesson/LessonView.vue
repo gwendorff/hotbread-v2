@@ -359,18 +359,33 @@ export default {
       var nextColor = minColorRange
       var incStep = 1
       var baseColor = colorPalette.btnBaseColor
+
+      const flags = this.lesson?.sliceFlags?.[argSlice]?.selected
+      const anySel = Array.isArray(flags) ? flags.some(Boolean) : false
+
       for (var word = 0; word <= sliceObj.words.length - 1; word++) {
         nextColor = nextColor + incStep
         if (nextColor >= maxColorRange) { incStep = -1 }
         if (nextColor <= minColorRange) { incStep = 1 }
         var newColor = baseColor + nextColor
-        if (sliceObj.words[word].text !== null) {
+        const hasText = sliceObj.words[word].text !== null
+        const isSelected = hasText && Array.isArray(flags) ? !!flags[word] : false
+        let colorForBtn
+        if (!hasText) {
+          colorForBtn = colorPalette.btnDisabled
+        } else if (isSelected) {
+          colorForBtn = colorPalette.btnSelected
+        } else {
+          colorForBtn = anySel ? colorPalette.btnDisabled : newColor
+        }
+
+        if (hasText) {
           this.arrButtonWords.push(
             {
               id: word, label: sliceObj.words[word].text,
               IPA: sliceObj.words[word].IPA,
-              color: newColor, origColor: newColor,
-              selected: false,
+              color: colorForBtn, origColor: newColor,
+              selected: isSelected,
               icon: 'directions_car'
             })
         } else {
@@ -378,16 +393,16 @@ export default {
             {
               id: word,
               label: "-", IPA: "-",
-              color: colorPalette.btnDisabled, origColor: colorPalette.btnDisabled,
+              color: colorForBtn, origColor: colorPalette.btnDisabled,
               selected: false
             })
         }
-        if (sliceObj.words[word].text !== null) {
+        if (hasText) {
           this.optionsBtnGroupWords.push(
             {
               value: word,
               label: sliceObj.words[word].text,
-              color: newColor
+              color: colorForBtn
             }
           )
         } else {

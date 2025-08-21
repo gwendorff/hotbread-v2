@@ -569,12 +569,10 @@ export default {
     },
 
     changeWordOffset () {
-      if (this.arrayOK(arrCurrentSlices, currSlice)) {
-        const idx = this.lesson?.currentWordIndex ?? currentPlayingWord
-        if (this.arrayOK(arrCurrentSlices[currSlice].words, idx)) {
-          const newVal = Number((-this.selectedWordOffset / 100).toFixed(4))
-          arrCurrentSlices[currSlice].words[idx].offset = newVal
-        }
+      const idx = this.lesson?.currentWordIndex ?? currentPlayingWord
+      if (this.lesson && this.arrayOK(this.slicesData, currSlice)) {
+        const newVal = Number((-this.selectedWordOffset / 100).toFixed(4))
+        this.lesson.setWordOffset(currSlice, idx, newVal)
       }
     },
 
@@ -748,18 +746,9 @@ export default {
 
     getOffset (argSliceNumber, argWord = 0, argGetKnob = false) {
       if (this.selectedWordOffset > 0 && argGetKnob) return -(this.selectedWordOffset / 100)
-      let newOffset = 0
-      if (this.arrayOK(arrCurrentSlices, argSliceNumber)) {
-        if (this.keyOK(arrCurrentSlices[argSliceNumber], "words")) {
-          if (this.arrayOK(arrCurrentSlices[argSliceNumber].words, argWord)) {
-            if (this.keyOK(arrCurrentSlices[argSliceNumber].words[argWord], "offset")) {
-              newOffset = arrCurrentSlices[argSliceNumber].words[argWord].offset
-            } else if (this.keyOK(arrCurrentSlices[argSliceNumber], "offset")) {
-              newOffset = arrCurrentSlices[argSliceNumber].offset
-            }
-            return newOffset
-          }
-        }
+      if (this.lesson) {
+        const slow = !!this.slowVoice
+        return this.lesson.getWordOffset(argSliceNumber, argWord, slow) || 0.0
       }
       return 0.0
     },

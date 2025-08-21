@@ -526,6 +526,7 @@ export default {
         this.arrButtonWords[argButtonClicked].selected = false
         this.arrButtonWords[argButtonClicked].color = this.arrButtonWords[argButtonClicked].origColor
         this.optionsBtnGroupWords[argButtonClicked].color = this.arrButtonWords[argButtonClicked].origColor
+        if (this.lesson) this.lesson.toggleWordSelection(currSlice, argButtonClicked)
         for (var btn = 0; btn <= this.arrButtonWords.length - 1; btn++) {
           if (this.arrButtonWords[btn].selected) {
             anyBtnSelected = true
@@ -536,9 +537,9 @@ export default {
         this.arrButtonWords[argButtonClicked].selected = true
         this.arrButtonWords[argButtonClicked].color = colorPalette.btnSelected
         this.optionsBtnGroupWords[argButtonClicked].color = colorPalette.btnSelected
+        if (this.lesson) this.lesson.toggleWordSelection(currSlice, argButtonClicked)
         anyBtnSelected = true
       }
-      arrCurrentSlices[currSlice].wordSelected = anyBtnSelected
       if (anyBtnSelected) {
         for (var btn = 0; btn <= this.arrButtonWords.length - 1; btn++) {
           if (!this.arrButtonWords[btn].selected) {
@@ -554,13 +555,15 @@ export default {
       }
 
       let nextToPlay = 0
-      if (this.arrButtonWords[argButtonClicked].selected && argButtonClicked != arrCurrentSlices[currSlice].nextToPlay) {
+      const storeNext = this.lesson?.sliceFlags?.[currSlice]?.nextToPlay ?? -1
+      if (this.arrButtonWords[argButtonClicked].selected && argButtonClicked != storeNext) {
         nextToPlay = argButtonClicked
       }
       else {
-        nextToPlay = this.getNextSelected(arrCurrentSlices[currSlice].nextToPlay)
+        nextToPlay = this.lesson ? this.lesson.getNextSelected(currSlice, storeNext >= 0 ? storeNext : 0) : 0
       }
-      if (nextToPlay != arrCurrentSlices[currSlice].nextToPlay) {
+      if (this.lesson && nextToPlay != storeNext) {
+        this.lesson.setNextToPlay(currSlice, nextToPlay)
         this.scheduleNextEvent(currSlice, nextToPlay, true)
       }
     },
@@ -661,7 +664,7 @@ export default {
           this.optionsBtnGroupWords[wordJustPlayed].color = colorPalette.btnSelected
         }
         else {
-          if (arrCurrentSlices[argSliceNumber].wordSelected) {
+          if (this.lesson?.hasSelection(argSliceNumber)) {
             this.arrButtonWords[wordJustPlayed].color = colorPalette.btnDisabled
             this.optionsBtnGroupWords[wordJustPlayed].color = colorPalette.btnDisabled
           }
@@ -696,8 +699,8 @@ export default {
         this.wavesurfer.play(arrCurrentSlices[argSliceNumber].words[argWord].begin, arrCurrentSlices[argSliceNumber].words[argWord].end)
         let actualOffset = this.getOffset(argSliceNumber, this.lesson?.currentWordIndex ?? currentPlayingWord, false)
         EventBus.$emit('getOffsetCurrent', actualOffset)
-        if (arrCurrentSlices[argSliceNumber].wordSelected) {
-          let nextSelectedWord = this.getNextSelected(argWord + 1)
+        if (this.lesson?.hasSelection(argSliceNumber)) {
+          let nextSelectedWord = this.lesson.getNextSelected(argSliceNumber, argWord + 1)
           if (nextSelectedWord >= 0) {
             nextWordToSchedule = nextSelectedWord
           }
@@ -766,8 +769,8 @@ export default {
       clearTimeout(timerNextEvent)
       var soundTrackPos = this.audioSoundTrack.currentTime
       var currPlayDuration = arrCurrentSlices[currSlice].maxDuration
-      if (arrCurrentSlices[argSliceNumber].wordSelected) {
-        let nextSelectedWord = this.getNextSelected(argWord)
+      if (this.lesson?.hasSelection(argSliceNumber)) {
+        let nextSelectedWord = this.lesson.getNextSelected(argSliceNumber, argWord)
         if (nextSelectedWord >= 0) {
           argWord = nextSelectedWord
         }
@@ -794,7 +797,7 @@ export default {
         var wordOffset = this.getOffset(argSliceNumber, argWord, true)
         var totalWaiting = currPlayDuration + waitTrack + wordOffset
         if (totalWaiting < 0) return false
-        arrCurrentSlices[argSliceNumber].nextToPlay = argWord
+        if (this.lesson) this.lesson.setNextToPlay(argSliceNumber, argWord)
         timerNextEvent = setTimeout(function () {
           this.runThisEvent(argSliceNumber, argWord)
         }.bind(this), (totalWaiting) * 1000)

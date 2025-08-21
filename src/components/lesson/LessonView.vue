@@ -126,7 +126,6 @@ async function loadLessonFromSheet (argLesson) {
 var currentLessonHasHeader = false
 var currentLesson = 0
 var fileVoiceTrack = "statics/2.14.1 Ex. Short Vowels Minimal Sets.mp3"
-var arrCurrentSlices = [{ msg: 'Loading...' }]
 var currSlice = 0
 var prevSlice = 0
 var nextSlice = 0
@@ -227,70 +226,13 @@ export default {
       this.wavesurfer.pause()
       this.audioState.setPlaying(false)
 
-      arrCurrentSlices = []
-      let thisSlice = {}
-      // Preferir datos del store; retroceder a lessonFromGSheet si no hay store disponible
-      const baseSlices = Array.isArray(this.lesson?.slices) ? this.lesson.slices : lessonFromGSheet.slices
-      for (var slice = 0; slice < baseSlices.length; slice++) {
-        thisSlice = baseSlices[slice]
-        var newSlice = {
-          header: thisSlice.header,
-          msg: thisSlice.msg,
-          words: thisSlice.words
-        }
-        if (this.slowVoice) {
-          newSlice = {
-            ...newSlice,
-            begin: thisSlice.beginSlow,
-            end: thisSlice.endSlow
-          }
-        }
-        else
-          newSlice = {
-            ...newSlice,
-            begin: thisSlice.beginNormal,
-            end: thisSlice.endNormal
-          }
-
-        if (keyOK(thisSlice, 'words')) {
-          if (thisSlice.words.length > 0) {
-            let arrWords = []
-            for (var word = 0; word <= thisSlice.words.length - 1; word++) {
-              var thisWord = thisSlice.words[word]
-              var newWord = { text: thisWord.text, IPA: thisWord.IPA }
-              if (this.slowVoice) {
-                newWord = {
-                  ...newWord,
-                  begin: thisWord.beginSlow,
-                  end: thisWord.endSlow,
-                  offset: thisWord.offsetSlow
-                }
-              }
-              else
-                newWord = {
-                  ...newWord,
-                  begin: thisWord.beginNormal,
-                  end: thisWord.endNormal,
-                  offset: thisWord.offsetNormal
-                }
-              arrWords.push(newWord)
-            }
-            newSlice = {
-              ...thisSlice,
-              words: arrWords,
-              begin: arrWords[0].begin,
-              end: arrWords[arrWords.length - 1].end
-            }
-          }
-        }
-
-        arrCurrentSlices.push(newSlice)
+      // Build header buttons from header slice if present
+      const baseSlices = Array.isArray(this.lesson?.slices) ? this.lesson.slices : (lessonFromGSheet.slices || [])
+      const headerIdx = baseSlices.findIndex(s => s && s.header)
+      if (headerIdx >= 0) {
+        this.buildHeaderButtons(headerIdx)
       }
 
-      if (!this.checkData()) {
-        arrCurrentSlices = []
-        return
-      }
       currSlice = 0
       prevSlice = 0
       nextSlice = 0
@@ -301,7 +243,7 @@ export default {
       this.slice = currSlice
       currentLessonHasHeader = this.lesson?.lessonMeta?.hasHeader ?? lessonFromGSheet.hasHeader
       // Build slicesBar based on store slices length
-      const len = Array.isArray(this.lesson?.slices) ? this.lesson.slices.length : lessonFromGSheet.slices.length
+      const len = baseSlices.length
       this.slicesBar = Array.from({ length: len }, (_, i) => i)
     })
 
@@ -343,7 +285,7 @@ export default {
     },
     // Preferir slices del store si existen
     slicesData () {
-      return Array.isArray(this.lesson?.slices) && this.lesson.slices.length ? this.lesson.slices : arrCurrentSlices
+      return Array.isArray(this.lesson?.slices) ? this.lesson.slices : []
     },
     sliceMsg () {
       const sliceObj = this.slicesData[this.slice]
@@ -379,37 +321,6 @@ export default {
     },
 
     checkData () {
-      if (shCtrl) console.log("[HB]: Checking data loaded.")
-      let countOfHeaderWords = 0
-      for (var slice = 0; slice <= arrCurrentSlices.length - 1; slice++) {
-        if (this.showLesson(slice)) {
-          var maxDuration = 0.0
-          for (var word = 0; word <= arrCurrentSlices[slice].words.length - 1; word++) {
-            if (arrCurrentSlices[slice].words[word].text !== null) {
-              var wordBegin = arrCurrentSlices[slice].words[word].begin
-              var wordEnd = arrCurrentSlices[slice].words[word].end
-              var duration = Number((wordEnd - wordBegin).toFixed(2))
-              if (duration > 0) {
-                arrCurrentSlices[slice].words[word].duration = duration
-                if (duration > maxDuration) { maxDuration = duration }
-              } else {
-                this.notifyUser("ERROR: Duration negative in word definition!", true)
-                this.notifyUser("At slice " + slice + ", word " + word, true)
-                return false
-              }
-            }
-          }
-          arrCurrentSlices[slice].maxDuration = Number((maxDuration).toFixed(2))
-          arrCurrentSlices[slice].selected = false
-          if (arrCurrentSlices[slice].header) {
-            countOfHeaderWords = arrCurrentSlices[slice].words.length
-            this.buildHeaderButtons(slice)
-          }
-        } else {
-          arrCurrentSlices[slice].maxDuration = Number((arrCurrentSlices[slice].end - arrCurrentSlices[slice].begin).toFixed(2))
-        }
-      }
-      this.notifyUser("All seems good.")
       return true
     },
 
@@ -490,9 +401,6 @@ export default {
             }
           )
         }
-        // Mantener flags en estructura local de ejecución
-        arrCurrentSlices[argSlice].wordSelected = false
-        arrCurrentSlices[argSlice].nextToPlay = -1
       }
     },
 
@@ -519,7 +427,7 @@ export default {
         argButtonClicked = this.btnGroupModel
         this.btnGroupModel = null
       }
-      if (arrCurrentSlices[currSlice].words[argButtonClicked].text === null) return
+      if (this.slicesData?.[currSlice]?.words?.[argButtonClicked]?.text === null) return
 
       var anyBtnSelected = false
       if (this.arrButtonWords[argButtonClicked].selected) {
@@ -642,7 +550,7 @@ export default {
     nextSlice () {
       this.checkSoundtrack()
       if (this.lesson) this.lesson.nextSlice()
-      const target = this.lesson ? this.lesson.currentSliceIndex : (currSlice == (arrCurrentSlices.length - 1) ? 0 : currSlice + 1)
+      const target = this.lesson ? this.lesson.currentSliceIndex : (currSlice == (this.slicesData.length - 1) ? 0 : currSlice + 1)
       // Do not mutate currSlice yet; let runThisEvent handle it so buttons rebuild correctly
       this.scheduleNextEvent(target, 0, true)
     },
@@ -650,7 +558,7 @@ export default {
     prevSlice () {
       this.checkSoundtrack()
       if (this.lesson) this.lesson.prevSlice()
-      const target = this.lesson ? this.lesson.currentSliceIndex : (currSlice == 0 ? (arrCurrentSlices.length - 1) : (currSlice - 1))
+      const target = this.lesson ? this.lesson.currentSliceIndex : (currSlice == 0 ? (this.slicesData.length - 1) : (currSlice - 1))
       // Do not mutate currSlice yet; let runThisEvent handle it so buttons rebuild correctly
       this.scheduleNextEvent(target, 0, true)
     },
@@ -758,8 +666,8 @@ export default {
           return [b, e]
         }
       }
-      // Fallback to arrCurrentSlices if needed
-      return [arrCurrentSlices[sliceIdx].words[wordIdx].begin, arrCurrentSlices[sliceIdx].words[wordIdx].end]
+      // Fallback when data not available
+      return [0, 0]
     },
 
     getSliceBounds (sliceIdx) {
@@ -779,7 +687,7 @@ export default {
           return [b, e]
         }
       }
-      return [arrCurrentSlices[sliceIdx].begin, arrCurrentSlices[sliceIdx].end]
+      return [0, 0]
     },
 
     getSliceMaxDuration (sliceIdx) {
@@ -799,7 +707,7 @@ export default {
         const [b, e] = this.getSliceBounds(sliceIdx)
         return Number((e - b).toFixed(2))
       }
-      return arrCurrentSlices[sliceIdx].maxDuration
+      return 0
     },
 
     getOffset (argSliceNumber, argWord = 0, argGetKnob = false) {

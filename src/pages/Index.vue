@@ -1,4 +1,14 @@
 <template>
+  <LessonView />
+</template>
+
+<script>
+import LessonView from '../components/lesson/LessonView.vue'
+export default {
+  name: 'PageIndex',
+  components: { LessonView }
+}
+</script>
   <q-page
     class
     style="padding-top: 1px;"

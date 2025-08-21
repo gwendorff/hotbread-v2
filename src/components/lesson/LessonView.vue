@@ -645,7 +645,7 @@ export default {
       this.checkSoundtrack()
       if (this.lesson) this.lesson.nextSlice()
       const target = this.lesson ? this.lesson.currentSliceIndex : (currSlice == (arrCurrentSlices.length - 1) ? 0 : currSlice + 1)
-      currSlice = target
+      // Do not mutate currSlice yet; let runThisEvent handle it so buttons rebuild correctly
       this.scheduleNextEvent(target, 0, true)
     },
 
@@ -653,7 +653,7 @@ export default {
       this.checkSoundtrack()
       if (this.lesson) this.lesson.prevSlice()
       const target = this.lesson ? this.lesson.currentSliceIndex : (currSlice == 0 ? (arrCurrentSlices.length - 1) : (currSlice - 1))
-      currSlice = target
+      // Do not mutate currSlice yet; let runThisEvent handle it so buttons rebuild correctly
       this.scheduleNextEvent(target, 0, true)
     },
 

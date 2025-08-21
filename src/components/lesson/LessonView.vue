@@ -693,8 +693,9 @@ export default {
         currentPlayingWord = argWord
         if (this.lesson) this.lesson.selectWord(argWord)
         this.showButtons = true
-        // usar tiempos actuales desde arrCurrentSlices (derivados de slow/normal)
-        this.wavesurfer.play(arrCurrentSlices[argSliceNumber].words[argWord].begin, arrCurrentSlices[argSliceNumber].words[argWord].end)
+        // Play using store-derived times
+        const [wb, we] = this.getWordBounds(argSliceNumber, argWord)
+        this.wavesurfer.play(wb, we)
         let actualOffset = this.getOffset(argSliceNumber, this.lesson?.currentWordIndex ?? currentPlayingWord, false)
         EventBus.$emit('getOffsetCurrent', actualOffset)
         if (this.lesson?.hasSelection(argSliceNumber)) {
@@ -712,7 +713,8 @@ export default {
         }
       } else {
         this.showButtons = false
-        this.wavesurfer.play(arrCurrentSlices[argSliceNumber].begin, arrCurrentSlices[argSliceNumber].end)
+        const [sb, se] = this.getSliceBounds(argSliceNumber)
+        this.wavesurfer.play(sb, se)
         this.playAnimation(argSliceNumber, 0)
         nextSliceToPlay = (argSliceNumber == (this.slicesData.length - 1)) ? 0 : argSliceNumber + 1
       }
@@ -726,7 +728,8 @@ export default {
       var objTarget = document.querySelectorAll('nav > div')[argSliceNumber].children[0]
       var durThisBar
       if (argWordCount === 0) {
-        durThisBar = (arrCurrentSlices[argSliceNumber].end - arrCurrentSlices[argSliceNumber].begin) * 1000
+        const [sb, se] = this.getSliceBounds(argSliceNumber)
+        durThisBar = (se - sb) * 1000
       } else {
         durThisBar = 2 * argWordCount * 1000
       }
@@ -744,6 +747,61 @@ export default {
       return Object.keys(argCollection).includes(argProperty)
     },
 
+    getWordBounds (sliceIdx, wordIdx) {
+      // Prefer store if available
+      if (this.lesson && this.arrayOK(this.lesson.slices, sliceIdx)) {
+        const words = this.lesson.slices[sliceIdx].words
+        if (this.arrayOK(words, wordIdx)) {
+          const w = words[wordIdx]
+          const b = this.slowVoice ? w.beginSlow : w.beginNormal
+          const e = this.slowVoice ? w.endSlow : w.endNormal
+          return [b, e]
+        }
+      }
+      // Fallback to arrCurrentSlices if needed
+      return [arrCurrentSlices[sliceIdx].words[wordIdx].begin, arrCurrentSlices[sliceIdx].words[wordIdx].end]
+    },
+
+    getSliceBounds (sliceIdx) {
+      if (this.lesson && this.arrayOK(this.lesson.slices, sliceIdx)) {
+        const s = this.lesson.slices[sliceIdx]
+        // Message-only slice may have times at slice level; otherwise derive from first/last word
+        const hasWords = Array.isArray(s.words) && s.words.length > 0
+        if (!hasWords) {
+          const b = this.slowVoice ? s.beginSlow : s.beginNormal
+          const e = this.slowVoice ? s.endSlow : s.endNormal
+          return [b, e]
+        } else {
+          const first = s.words[0]
+          const last = s.words[s.words.length - 1]
+          const b = this.slowVoice ? first.beginSlow : first.beginNormal
+          const e = this.slowVoice ? last.endSlow : last.endNormal
+          return [b, e]
+        }
+      }
+      return [arrCurrentSlices[sliceIdx].begin, arrCurrentSlices[sliceIdx].end]
+    },
+
+    getSliceMaxDuration (sliceIdx) {
+      if (this.lesson && this.arrayOK(this.lesson.slices, sliceIdx)) {
+        const s = this.lesson.slices[sliceIdx]
+        if (Array.isArray(s.words) && s.words.length > 0) {
+          let max = 0
+          for (let i = 0; i < s.words.length; i++) {
+            const w = s.words[i]
+            const b = this.slowVoice ? w.beginSlow : w.beginNormal
+            const e = this.slowVoice ? w.endSlow : w.endNormal
+            const d = Number((e - b).toFixed(2))
+            if (d > max) max = d
+          }
+          return max
+        }
+        const [b, e] = this.getSliceBounds(sliceIdx)
+        return Number((e - b).toFixed(2))
+      }
+      return arrCurrentSlices[sliceIdx].maxDuration
+    },
+
     getOffset (argSliceNumber, argWord = 0, argGetKnob = false) {
       if (this.selectedWordOffset > 0 && argGetKnob) return -(this.selectedWordOffset / 100)
       if (this.lesson) {
@@ -757,7 +815,7 @@ export default {
       const slices = this.slicesData
       clearTimeout(timerNextEvent)
       var soundTrackPos = this.audioSoundTrack.currentTime
-      var currPlayDuration = arrCurrentSlices[currSlice].maxDuration
+      var currPlayDuration = this.getSliceMaxDuration(currSlice)
       if (this.lesson?.hasSelection(argSliceNumber)) {
         let nextSelectedWord = this.lesson.getNextSelected(argSliceNumber, argWord)
         if (nextSelectedWord >= 0) {

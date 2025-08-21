@@ -90,6 +90,7 @@ var maxWordsPerSlice = 5 // If the lesson has no header, put a limit on words pe
 import { EventBus } from "../services/event-bus.js"
 import useAudioPlayer from "../composables/useAudioPlayer"
 import AnimationManager from "../services/animations/AnimationManager"
+import useLessonData from "../composables/useLessonData"
 
 var lessonFromGSheet = { hasHeader: false, slices: [], index: '' }
 var lessonIndex = ''
@@ -126,13 +127,13 @@ function strToDouble (argString) {
 
 // Load data form Google Spreadsheet - DISABLED for browser compatibility
 // Using static lesson data from tmp/lesson.md
-function loadLessonFromSheet (argLesson) {
+async function loadLessonFromSheet (argLesson) {
   console.warn('[HB] Google Sheets integration is currently disabled for browser compatibility')
-  console.warn('[HB] Loading static lesson data instead')
-  
-  // Parse the static lesson data from lesson.md
-  const lessonData = parseLessonData()
-  
+  console.warn('[HB] Loading fake fixture lesson data instead')
+
+  const { loadLessonByIndex } = useLessonData()
+  const lessonData = await loadLessonByIndex(Number(argLesson) || 0)
+
   lessonFromGSheet = {
     hasHeader: lessonData.hasHeader,
     slices: lessonData.slices,
@@ -141,16 +142,14 @@ function loadLessonFromSheet (argLesson) {
     voiceFile: lessonData.voiceFile,
     slowVoiceFile: lessonData.slowVoiceFile
   }
-  
+
   // Simulate sheet loading
   setTimeout(() => {
-    console.log('[HB] Static lesson data loaded for: ' + lessonFromGSheet.name)
+    console.log('[HB] Fixture lesson data loaded for: ' + lessonFromGSheet.name)
     EventBus.$emit('googleSheetLoaded')
-  }, 500)
+  }, 100)
 }
 
-// Parse the static lesson data
-function parseLessonData() {
   // Static lesson data parsed from tmp/lesson.md
   const rawData = [
     { name: 'Ex. High-frequency ea Spelling_ long e', voicefile: '2.14.1 Ex. Short Vowels Minimal Sets', endslice: 1, isheader: null, msg: 'Short vowel minimal sets.', text: null, ipa: null, begin: 0.8, end: 4.1, offset: null, beginslow: 0.89, endslow: 3.17, offsetslow: null },
@@ -263,8 +262,6 @@ function parseLessonData() {
     voiceFile: voiceFile || '2.14.1 Ex. Short Vowels Minimal Sets.mp3',
     slowVoiceFile: slowVoiceFile || '2.14.1 Ex. Short Vowels Minimal Sets_SLOW.mp3'
   }
-}
-
 var currentLessonHasHeader = false
 // Which lesson to show.
 var currentLesson = 0

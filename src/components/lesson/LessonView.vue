@@ -226,8 +226,10 @@ export default {
 
       arrCurrentSlices = []
       let thisSlice = {}
-      for (var slice = 0; slice < lessonFromGSheet.slices.length; slice++) {
-        thisSlice = lessonFromGSheet.slices[slice]
+      // Preferir datos del store; retroceder a lessonFromGSheet si no hay store disponible
+      const baseSlices = Array.isArray(this.lesson?.slices) ? this.lesson.slices : lessonFromGSheet.slices
+      for (var slice = 0; slice < baseSlices.length; slice++) {
+        thisSlice = baseSlices[slice]
         var newSlice = {
           header: thisSlice.header,
           msg: thisSlice.msg,

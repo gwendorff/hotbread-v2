@@ -16,8 +16,6 @@
   "dependencies": {
     "@quasar/extras": "^1.16.4",
     "animejs": "^4.1.3",
-    "google-auth-library": "^10.2.1",
-    "google-spreadsheet": "^5.0.2",
     "hammerjs": "^2.0.8",
     "mitt": "^3.0.1",
     "quasar": "^2.16.0",

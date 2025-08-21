@@ -103,14 +103,6 @@ var lessonIndex = ''
 // 2. Creating a backend API that handles the Google Sheets integration
 // 3. Using Google Apps Script as a bridge
 
-let serviceAccountAuth = null
-let doc = null
-
-// Temporarily import async for compatibility (though Google Sheets is disabled)
-import async from 'async'
-var sheetCount = 0
-var sheet
-var arrSheets = []
 
 var animation // legacy ref, maintained for minimal changes
 
@@ -143,125 +135,13 @@ async function loadLessonFromSheet (argLesson) {
     slowVoiceFile: lessonData.slowVoiceFile
   }
 
-  // Simulate sheet loading
+  // Simulate loading
   setTimeout(() => {
     console.log('[HB] Fixture lesson data loaded for: ' + lessonFromGSheet.name)
     EventBus.$emit('googleSheetLoaded')
+    EventBus.$emit('lesson:loaded')
   }, 100)
 }
-
-  // Static lesson data parsed from tmp/lesson.md
-  const rawData = [
-    { name: 'Ex. High-frequency ea Spelling_ long e', voicefile: '2.14.1 Ex. Short Vowels Minimal Sets', endslice: 1, isheader: null, msg: 'Short vowel minimal sets.', text: null, ipa: null, begin: 0.8, end: 4.1, offset: null, beginslow: 0.89, endslow: 3.17, offsetslow: null },
-    { name: null, voicefile: null, endslice: 1, isheader: null, msg: 'Listen to and repeat each minimal set.', text: null, ipa: null, begin: 4.11, end: 7.02, offset: null, beginslow: 4.19, endslow: 7.1, offsetslow: null },
-    
-    // Header slice with vowel sounds
-    { name: null, voicefile: null, endslice: null, isheader: 1, msg: null, text: 'short a', ipa: 'æ', begin: 7.8, end: 8.72, offset: 0.18, beginslow: 7.88, endslow: 8.8, offsetslow: 0.18 },
-    { name: null, voicefile: null, endslice: null, isheader: null, msg: null, text: 'short e', ipa: 'ɛ', begin: 8.97, end: 10.06, offset: 0.18, beginslow: 9.05, endslow: 10.14, offsetslow: 0.18 },
-    { name: null, voicefile: null, endslice: null, isheader: null, msg: null, text: 'short i', ipa: 'ɪ', begin: 10.26, end: 11.25, offset: 0.18, beginslow: 10.34, endslow: 11.33, offsetslow: 0.18 },
-    { name: null, voicefile: null, endslice: null, isheader: null, msg: null, text: 'short o', ipa: 'oʊ', begin: 11.79, end: 12.69, offset: 0.18, beginslow: 11.87, endslow: 12.78, offsetslow: 0.18 },
-    { name: null, voicefile: null, endslice: 1, isheader: null, msg: null, text: 'short u', ipa: 'ju', begin: 13.14, end: 14.06, offset: 0.18, beginslow: 13.23, endslow: 14.14, offsetslow: 0.18 },
-    
-    // First word set: pack, peck, pick, pock, puck
-    { name: null, voicefile: null, endslice: null, isheader: null, msg: null, text: 'pack', ipa: 'pæk', begin: 15.52, end: 16.05, offset: 0.06, beginslow: 15.54, endslow: 16.24, offsetslow: 0.14 },
-    { name: null, voicefile: null, endslice: null, isheader: null, msg: null, text: 'peck', ipa: 'pɛk', begin: 16.41, end: 17.05, offset: 0.11, beginslow: 16.73, endslow: 17.35, offsetslow: 0.14 },
-    { name: null, voicefile: null, endslice: null, isheader: null, msg: null, text: 'pick', ipa: 'pɪk', begin: 17.39, end: 18.01, offset: 0.09, beginslow: 18.02, endslow: 18.63, offsetslow: 0.14 },
-    { name: null, voicefile: null, endslice: null, isheader: null, msg: null, text: 'pock', ipa: 'pɑk', begin: 18.32, end: 18.81, offset: 0.11, beginslow: 19.28, endslow: 19.93, offsetslow: 0.14 },
-    { name: null, voicefile: null, endslice: 1, isheader: null, msg: null, text: 'puck', ipa: 'pʌk', begin: 19.24, end: 19.71, offset: 0.11, beginslow: 20.5, endslow: 21.13, offsetslow: 0.14 },
-    
-    // Second word set: gnat, net, knit, not/knot, nut
-    { name: null, voicefile: null, endslice: null, isheader: null, msg: null, text: 'gnat', ipa: 'næt', begin: 24.26, end: 24.85, offset: 0.12, beginslow: 22.75, endslow: 23.53, offsetslow: 0.22 },
-    { name: null, voicefile: null, endslice: null, isheader: null, msg: null, text: 'net', ipa: 'nɛt', begin: 25.27, end: 25.8, offset: 0.13, beginslow: 24.1, endslow: 24.79, offsetslow: 0.21 },
-    { name: null, voicefile: null, endslice: null, isheader: null, msg: null, text: 'knit', ipa: 'nɪt', begin: 26.24, end: 26.77, offset: 0.15, beginslow: 25.39, endslow: 26.02, offsetslow: 0.22 },
-    { name: null, voicefile: null, endslice: null, isheader: null, msg: null, text: 'not/knot', ipa: 'nɑt/nɑt', begin: 27.31, end: 27.91, offset: 0.13, beginslow: 26.81, endslow: 27.61, offsetslow: 0.2 },
-    { name: null, voicefile: null, endslice: 1, isheader: null, msg: null, text: 'nut', ipa: 'nʌt', begin: 28.35, end: 28.9, offset: 0.11, beginslow: 28.2, endslow: 28.94, offsetslow: 0.21 },
-    
-    // Third word set: pat, pet, pit, pot, putt
-    { name: null, voicefile: null, endslice: null, isheader: null, msg: null, text: 'pat', ipa: 'pæt', begin: 33.63, end: 34.19, offset: 0.1, beginslow: 30.93, endslow: 31.68, offsetslow: 0.19 },
-    { name: null, voicefile: null, endslice: null, isheader: null, msg: null, text: 'pet', ipa: 'pɛt', begin: 34.63, end: 35.09, offset: 0.1, beginslow: 32.27, endslow: 32.89, offsetslow: 0.17 },
-    { name: null, voicefile: null, endslice: null, isheader: null, msg: null, text: 'pit', ipa: 'pɪt', begin: 35.58, end: 36, offset: 0.09, beginslow: 33.54, endslow: 34.09, offsetslow: 0.15 },
-    { name: null, voicefile: null, endslice: null, isheader: null, msg: null, text: 'pot', ipa: 'pɑt', begin: 36.57, end: 37.07, offset: 0.1, beginslow: 34.86, endslow: 35.53, offsetslow: 0.16 },
-    { name: null, voicefile: null, endslice: 1, isheader: null, msg: null, text: 'putt', ipa: 'pʌt', begin: 37.59, end: 38.06, offset: 0.1, beginslow: 36.22, endslow: 36.84, offsetslow: 0.15 }
-  ]
-  
-  // Process the data into slices
-  let slices = []
-  let currentSlice = { header: false, words: [], msg: null }
-  let hasHeader = false
-  let lessonName = ''
-  let voiceFile = ''
-  let slowVoiceFile = ''
-  
-  for (let i = 0; i < rawData.length; i++) {
-    const row = rawData[i]
-    
-    // Get lesson info from first row
-    if (i === 0 && row.name) {
-      lessonName = row.name
-      voiceFile = row.voicefile + '.mp3'
-      slowVoiceFile = row.voicefile + '_SLOW.mp3'
-    }
-    
-    // Handle message-only slices
-    if (row.msg && !row.text) {
-      currentSlice.msg = row.msg
-      currentSlice.beginNormal = row.begin
-      currentSlice.endNormal = row.end
-      currentSlice.beginSlow = row.beginslow
-      currentSlice.endSlow = row.endslow
-    }
-    
-    // Handle header rows
-    if (row.isheader === 1) {
-      if (currentSlice.words.length > 0 || currentSlice.msg) {
-        slices.push(currentSlice)
-      }
-      currentSlice = { header: true, words: [], msg: 'Vowel sounds' }
-      hasHeader = true
-    }
-    
-    // Handle word rows
-    if (row.text && row.text !== 'null') {
-      const word = {
-        text: row.text,
-        IPA: row.ipa,
-        beginNormal: row.begin,
-        endNormal: row.end,
-        offsetNormal: row.offset ? -row.offset : 0,
-        beginSlow: row.beginslow,
-        endSlow: row.endslow,
-        offsetSlow: row.offsetslow ? -row.offsetslow : 0
-      }
-      currentSlice.words.push(word)
-    }
-    
-    // Handle end of slice
-    if (row.endslice === 1) {
-      if (currentSlice.words.length > 0) {
-        // Set slice timing based on first and last words
-        currentSlice.beginNormal = currentSlice.words[0].beginNormal
-        currentSlice.endNormal = currentSlice.words[currentSlice.words.length - 1].endNormal
-        currentSlice.beginSlow = currentSlice.words[0].beginSlow
-        currentSlice.endSlow = currentSlice.words[currentSlice.words.length - 1].endSlow
-      }
-      slices.push(currentSlice)
-      currentSlice = { header: false, words: [], msg: null }
-    }
-  }
-  
-  // Add any remaining slice
-  if (currentSlice.words.length > 0 || currentSlice.msg) {
-    slices.push(currentSlice)
-  }
-  
-  return {
-    hasHeader: hasHeader,
-    slices: slices,
-    index: 'Lesson 1',
-    name: lessonName || 'Short Vowel Minimal Sets',
-    voiceFile: voiceFile || '2.14.1 Ex. Short Vowels Minimal Sets.mp3',
-    slowVoiceFile: slowVoiceFile || '2.14.1 Ex. Short Vowels Minimal Sets_SLOW.mp3'
-  }
 var currentLessonHasHeader = false
 // Which lesson to show.
 var currentLesson = 0
@@ -527,24 +407,6 @@ export default {
     },
 
 
-    // Get previous lesson.
-    previousLesson () {
-      let lastIndexLessons = sheetCount - 1
-      if (currentLesson > 0) {
-        currentLesson--
-        loadLessonFromSheet(currentLesson)
-      }
-    },
-
-
-    // Get next lesson.
-    nextLesson () {
-      let lastIndexLessons = sheetCount - 1
-      if (currentLesson < lastIndexLessons) {
-        currentLesson++
-        loadLessonFromSheet(currentLesson)
-      }
-    },
 
 
     // Change velocity of voice.

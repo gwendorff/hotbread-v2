@@ -81,6 +81,7 @@ import AnimationManager from "../../services/animations/AnimationManager"
 import useLessonData from "../../composables/useLessonData"
 import { useLessonStore } from "../../stores/lessonStore"
 import { useAudioStore } from "../../stores/audioStore"
+import { useUiStore } from "../../stores/uiStore"
 
 // Debugging variables.
 var shSched = false
@@ -168,7 +169,6 @@ export default {
       infoSwipeEvent: null,
       volumeSoundTrack: 70,
       volumeVoiceTrack: 80,
-      selectedWordOffset: 0.0,
       btnGroupModel: null,
       btnGroupModelKey: 'groupWordsKey',
       btnGroupModelHeader: null,
@@ -186,6 +186,7 @@ export default {
     this.animMgr = new AnimationManager()
     this.lesson = useLessonStore()
     this.audioState = useAudioStore()
+    this.ui = useUiStore()
     if (!this.wavesurfer) this.createWaveSurfer()
 
     EventBus.$on("musicTrackChanged", volumeTrack => {
@@ -335,6 +336,10 @@ export default {
     isVoicePlaying: {
       get () { return this.audioState?.isPlaying ?? false },
       set (v) { this.audioState?.setPlaying(!!v) }
+    },
+    selectedWordOffset: {
+      get () { return this.ui?.selectedWordOffset ?? 0 },
+      set (v) { this.ui?.setSelectedWordOffset(v) }
     },
     // Preferir slices del store si existen
     slicesData () {
@@ -561,11 +566,13 @@ export default {
     },
 
     changeWordOffset () {
-      if (this.arrayOK(arrCurrentSlices, currSlice))
-        if (this.arrayOK(arrCurrentSlices[currSlice].words, currentPlayingWord)) {
-          this.selectedWordOffset = Number((-this.selectedWordOffset / 100).toFixed(4))
-          arrCurrentSlices[currSlice].words[currentPlayingWord].offset = this.selectedWordOffset
+      if (this.arrayOK(arrCurrentSlices, currSlice)) {
+        const idx = this.lesson?.currentWordIndex ?? currentPlayingWord
+        if (this.arrayOK(arrCurrentSlices[currSlice].words, idx)) {
+          const newVal = Number((-this.selectedWordOffset / 100).toFixed(4))
+          arrCurrentSlices[currSlice].words[idx].offset = newVal
         }
+      }
     },
 
     showLesson (argSlice) {
@@ -667,6 +674,7 @@ export default {
       }
       this.arrButtonWords[wordToPlay].color = colorPalette.btnPlaying
       this.optionsBtnGroupWords[wordToPlay].color = colorPalette.btnPlaying
+      if (this.lesson) this.lesson.selectWord(wordToPlay)
     },
 
     runThisEvent (argSliceNumber, argWord = 0) {
@@ -679,11 +687,12 @@ export default {
           this.buildButtons(argSliceNumber)
           this.playAnimation(argSliceNumber, this.arrButtonWords.length)
         }
-        this.activateWord(argSliceNumber, argWord, currentPlayingWord)
+        this.activateWord(argSliceNumber, argWord, this.lesson?.currentWordIndex ?? currentPlayingWord)
         currentPlayingWord = argWord
+        if (this.lesson) this.lesson.selectWord(argWord)
         this.showButtons = true
         this.wavesurfer.play(arrCurrentSlices[argSliceNumber].words[argWord].begin, arrCurrentSlices[argSliceNumber].words[argWord].end)
-        let actualOffset = this.getOffset(argSliceNumber, currentPlayingWord, false)
+        let actualOffset = this.getOffset(argSliceNumber, this.lesson?.currentWordIndex ?? currentPlayingWord, false)
         EventBus.$emit('getOffsetCurrent', actualOffset)
         if (arrCurrentSlices[argSliceNumber].wordSelected) {
           let nextSelectedWord = this.getNextSelected(argWord + 1)

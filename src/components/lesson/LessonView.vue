@@ -79,6 +79,7 @@ import { EventBus } from "../../services/event-bus.js"
 import useAudioPlayer from "../../composables/useAudioPlayer"
 import AnimationManager from "../../services/animations/AnimationManager"
 import useLessonData from "../../composables/useLessonData"
+import { useLessonStore } from "../../stores/lessonStore"
 
 // Debugging variables.
 var shSched = false
@@ -150,6 +151,7 @@ export default {
       audio: null,
       animMgr: null,
       wavesurfer: null,
+      lesson: null,
       isVoicePlaying: false,
       slice: currSlice,
       slicesBar: [],
@@ -181,6 +183,7 @@ export default {
   async mounted () {
     this.audio = useAudioPlayer()
     this.animMgr = new AnimationManager()
+    this.lesson = useLessonStore()
     if (!this.wavesurfer) this.createWaveSurfer()
 
     EventBus.$on("musicTrackChanged", volumeTrack => {
@@ -213,7 +216,9 @@ export default {
     })
 
     EventBus.$on("googleSheetLoaded", arg => {
-      this.notifyUser('Loading Lesson: ' + lessonFromGSheet.index + ' - ' + lessonFromGSheet.name)
+      const name = this.lesson?.lessonMeta?.name || lessonFromGSheet.name
+      const index = this.lesson?.lessonMeta?.index || lessonFromGSheet.index
+      this.notifyUser('Loading Lesson: ' + index + ' - ' + name)
 
       clearTimeout(timerNextEvent)
       this.wavesurfer.pause()
@@ -275,7 +280,6 @@ export default {
         }
 
         arrCurrentSlices.push(newSlice)
-        this.slicesBar.push(slice)
       }
 
       if (!this.checkData()) {
@@ -290,7 +294,10 @@ export default {
 
       this.slice = null
       this.slice = currSlice
-      currentLessonHasHeader = lessonFromGSheet.hasHeader
+      currentLessonHasHeader = this.lesson?.lessonMeta?.hasHeader ?? lessonFromGSheet.hasHeader
+      // Build slicesBar based on store slices length
+      const len = Array.isArray(this.lesson?.slices) ? this.lesson.slices.length : lessonFromGSheet.slices.length
+      this.slicesBar = Array.from({ length: len }, (_, i) => i)
     })
 
     EventBus.$on("fileChosen", argFileList => {

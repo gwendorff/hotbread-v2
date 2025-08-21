@@ -678,6 +678,7 @@ export default {
     },
 
     runThisEvent (argSliceNumber, argWord = 0) {
+      const slices = this.slicesData
       var nextWordToSchedule = 0
       var nextSliceToPlay = argSliceNumber
       this.wavesurfer.pause()
@@ -691,6 +692,7 @@ export default {
         currentPlayingWord = argWord
         if (this.lesson) this.lesson.selectWord(argWord)
         this.showButtons = true
+        // usar tiempos actuales desde arrCurrentSlices (derivados de slow/normal)
         this.wavesurfer.play(arrCurrentSlices[argSliceNumber].words[argWord].begin, arrCurrentSlices[argSliceNumber].words[argWord].end)
         let actualOffset = this.getOffset(argSliceNumber, this.lesson?.currentWordIndex ?? currentPlayingWord, false)
         EventBus.$emit('getOffsetCurrent', actualOffset)
@@ -700,18 +702,18 @@ export default {
             nextWordToSchedule = nextSelectedWord
           }
         } else {
-          if (argWord < arrCurrentSlices[argSliceNumber].words.length - 1) {
+          if (argWord < slices[argSliceNumber].words.length - 1) {
             nextWordToSchedule = argWord + 1
           } else {
             nextWordToSchedule = 0
-            nextSliceToPlay = (argSliceNumber == (arrCurrentSlices.length - 1)) ? 0 : argSliceNumber + 1
+            nextSliceToPlay = (argSliceNumber == (slices.length - 1)) ? 0 : argSliceNumber + 1
           }
         }
       } else {
         this.showButtons = false
         this.wavesurfer.play(arrCurrentSlices[argSliceNumber].begin, arrCurrentSlices[argSliceNumber].end)
         this.playAnimation(argSliceNumber, 0)
-        nextSliceToPlay = (argSliceNumber == (arrCurrentSlices.length - 1)) ? 0 : argSliceNumber + 1
+        nextSliceToPlay = (argSliceNumber == (this.slicesData.length - 1)) ? 0 : argSliceNumber + 1
       }
       currSlice = argSliceNumber
       this.slice = currSlice
@@ -760,6 +762,7 @@ export default {
     },
 
     scheduleNextEvent (argSliceNumber, argWord = 0, argSkip = false) {
+      const slices = this.slicesData
       clearTimeout(timerNextEvent)
       var soundTrackPos = this.audioSoundTrack.currentTime
       var currPlayDuration = arrCurrentSlices[currSlice].maxDuration
@@ -773,13 +776,13 @@ export default {
         currPlayDuration = 0.0
       }
       if (this.showLesson(argSliceNumber)) {
-        if (arrCurrentSlices[argSliceNumber].words[argWord].text === null) {
-          if (argWord < arrCurrentSlices[argSliceNumber].words.length - 1) {
+        if (slices[argSliceNumber].words[argWord].text === null) {
+          if (argWord < slices[argSliceNumber].words.length - 1) {
             var nextWordToSchedule = argWord + 1
             var nextSliceToPlay = argSliceNumber
           } else {
             var nextWordToSchedule = 0
-            var nextSliceToPlay = (argSliceNumber == (arrCurrentSlices.length - 1)) ? 0 : argSliceNumber + 1
+            var nextSliceToPlay = (argSliceNumber == (slices.length - 1)) ? 0 : argSliceNumber + 1
           }
           this.scheduleNextEvent(nextSliceToPlay, nextWordToSchedule)
           return

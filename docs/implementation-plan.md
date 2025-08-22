@@ -297,6 +297,7 @@ Fase 7 – Integración con Airtable (nueva)
      - Lista de lecciones desde `VITE_AIRTABLE_INDEX_TABLE` (recomendado) o `VITE_AIRTABLE_LESSONS_LIST` (CSV) como fallback; respetar orden del `view`.
      - Eventos: `select(id)`, `prev()`, `next()`; integración con `useLessonData.loadLessonFromAirtable(id)`.
      - Estado: deshabilitar durante carga; pausar audio/animación al cambiar.
+     - NUEVO: Persistir `currentLessonId` en `settingsStore` para recordar la última lección; `?lesson=ID` (opcional) como deep-link.
   5) Mantener intacta la estructura del modelo normalizado. No cambiar `LessonParser.js` ni los stores.
   6) Validación: pruebas unitarias del mapeador y smoke test manual con una lección real; navegación entre al menos 3 lecciones.
 - Entregable: App puede cargar y navegar entre lecciones Airtable sin romper la UI ni los tiempos. Toggle mediante `VITE_DATA_SOURCE`.
@@ -392,7 +393,9 @@ Total: 6–12 días, según complejidad de componentes UI y pulido final.
 - [x] Documentación de módulos actualizada (este documento)
 - [ ] Integración con Airtable detrás de feature flag y fallback a fixtures
 - [ ] Pruebas unitarias del mapeador Airtable → parseLessonData
-- [ ] Componente `LessonNav.vue` y flujo de navegación entre lecciones integrado en `LessonView`
+- [x] Componente `LessonNav.vue` y flujo de navegación entre lecciones integrado en `LessonView`
+- [ ] Lista de lecciones desde `VITE_AIRTABLE_INDEX_TABLE` (mapper + servicio) y persistencia de lección actual
+- [ ] Deep-link opcional `?lesson=ID`
 
 
 ## 16) Referencias técnicas útiles

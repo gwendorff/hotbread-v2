@@ -35,9 +35,13 @@ export default function useAudioPlayer() {
     return service.on(event, cb)
   }
 
+  function empty() {
+    return service.empty()
+  }
+
   function destroy() {
     return service.destroy()
   }
 
-  return { create, load, play, pause, setVolume, setRate, on, destroy }
+  return { create, load, play, pause, setVolume, setRate, on, empty, destroy }
 }

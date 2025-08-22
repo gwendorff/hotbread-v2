@@ -157,6 +157,11 @@ export default {
       currentLessonId: null,
       isLessonsLoading: false,
       dataSource: (import.meta.env.VITE_DATA_SOURCE || 'fixtures').toLowerCase(),
+      // audio state
+      hasAudio: false,
+      // audio event unsubs
+      _unsubAudioError: null,
+      _unsubAudioReady: null,
 
     }
   },
@@ -555,51 +560,108 @@ export default {
     },
 
     encodeStaticUrl (fileName) {
-      return encodeURI(`statics/${fileName}`)
+      return encodeURI(`/statics/${fileName}`)
     },
 
-    async fileExists (url) {
+    async fileSeemsAudio (url) {
       try {
-        const res = await fetch(url, { method: 'HEAD' })
-        return res.ok
-      } catch (e) {
+        const res = await fetch(url, { method: 'GET', cache: 'no-store' })
+        if (!res.ok) return false
+        const ct = (res.headers.get('content-type') || '').toLowerCase()
+        return ct.includes('audio') || ct.includes('mpeg')
+      } catch (_) {
         return false
+      }
+    },
+
+    resetAudioToEmpty () {
+      try {
+        this.wavesurfer?.pause?.()
+      } catch (_) {}
+      try {
+        this.audioState?.setPlaying(false)
+      } catch (_) {}
+      try {
+        this.audio?.empty?.()
+      } catch (_) {}
+    },
+
+    buildCurrentLessonSnapshot () {
+      if (!this.lesson?.lessonMeta) return null
+      const meta = this.lesson.lessonMeta
+      const cloneSlices = JSON.parse(JSON.stringify(this.lesson.slices || []))
+      return {
+        name: meta.name,
+        index: meta.index,
+        voiceFile: meta.voiceFile,
+        slowVoiceFile: meta.slowVoiceFile,
+        hasHeader: !!meta.hasHeader,
+        slices: cloneSlices
       }
     },
 
     async loadLessonAudio () {
       const fileName = this.getCurrentVoiceFileName()
-      if (!fileName || !this.audio) return
+      if (!fileName || !this.audio) { this.hasAudio = false; return false }
       let url = this.encodeStaticUrl(fileName)
       try {
-        let ok = await this.fileExists(url)
+        let ok = await this.fileSeemsAudio(url)
         if (!ok) {
+          // eslint-disable-next-line no-console
+          console.error('Audio file not found or not audio:', fileName)
           this.notifyUser(`Audio file not found: ${fileName}`, true)
           // Fallback: if slow requested, try normal voice file
           if (this.slowVoice) {
             const fallbackName = this.lesson?.lessonMeta?.voiceFile || lessonFromGSheet.voiceFile
             if (fallbackName && fallbackName !== fileName) {
               const fallbackUrl = this.encodeStaticUrl(fallbackName)
-              const ok2 = await this.fileExists(fallbackUrl)
+              const ok2 = await this.fileSeemsAudio(fallbackUrl)
               if (ok2) {
                 url = fallbackUrl
                 this.slowVoice = false
                 this.notifyUser('Falling back to normal speed audio')
               } else {
-                return
+                // eslint-disable-next-line no-console
+                console.error('Fallback to normal speed also missing:', fallbackName)
+                this.resetAudioToEmpty()
+                this.hasAudio = false
+                return false
               }
             } else {
-              return
+              this.resetAudioToEmpty()
+              this.hasAudio = false
+              return false
             }
           } else {
-            return
+            this.resetAudioToEmpty()
+            this.hasAudio = false
+            return false
           }
         }
+        // subscribe to errors for this load
+        if (this._unsubAudioError) { try { this._unsubAudioError() } catch (_) {} this._unsubAudioError = null }
+        if (this._unsubAudioReady) { try { this._unsubAudioReady() } catch (_) {} this._unsubAudioReady = null }
+        this._unsubAudioError = this.audio.on('error', (e) => {
+          // eslint-disable-next-line no-console
+          console.error('WaveSurfer error while loading:', e)
+          this.notifyUser('Audio load error', true)
+        })
+        this._unsubAudioReady = this.audio.on('ready', () => {
+          this.hasAudio = true
+          if (this._unsubAudioError) { try { this._unsubAudioError() } catch (_) {} this._unsubAudioError = null }
+          if (this._unsubAudioReady) { try { this._unsubAudioReady() } catch (_) {} this._unsubAudioReady = null }
+        })
         this.audio.load(url)
+        // Ensure playing flag remains false until user action
+        this.audioState?.setPlaying(false)
+        return true
       } catch (e) {
         // eslint-disable-next-line no-console
         console.warn('Failed to load voice track:', url, e)
         this.notifyUser('Failed to load voice track', true)
+        this.resetAudioToEmpty()
+        this.hasAudio = false
+        return false
       }
     },
 
@@ -613,11 +675,25 @@ export default {
     },
 
     async loadLessonByTable (tableId) {
+      const prevLessonSnapshot = this.buildCurrentLessonSnapshot()
+      const prevLessonId = this.currentLessonId
       try {
         this.isLessonsLoading = true
         const { loadLessonFromAirtable } = useLessonData()
         await loadLessonFromAirtable(String(tableId))
         this.currentLessonId = String(tableId)
+        // After lesson is in store, try to load audio; if fails, revert lesson
+        const ok = await this.loadLessonAudio()
+        if (!ok) {
+          if (prevLessonSnapshot) this.lesson.setLesson(prevLessonSnapshot)
+          this.currentLessonId = prevLessonId || this.currentLessonId
+          this.notifyUser('Reverting to previous lesson due to missing audio', true)
+          setTimeout(() => {
+            EventBus.$emit('googleSheetLoaded')
+            EventBus.$emit('lesson:loaded')
+          }, 0)
+          return
+        }
         // Emit events to refresh UI as legacy flow expects
         setTimeout(() => {
           EventBus.$emit('googleSheetLoaded')
@@ -650,6 +726,10 @@ export default {
     },
 
     playPause () {
+      if (!this.hasAudio) {
+        this.notifyUser('No audio loaded for this lesson', true)
+        return
+      }
       this.checkSoundtrack()
       if (this.isVoicePlaying) {
         clearTimeout(timerNextEvent)
@@ -716,6 +796,7 @@ export default {
       var nextSliceToPlay = argSliceNumber
       this.wavesurfer.pause()
       var currPlayDuration = 0.0
+      if (!this.hasAudio) { return }
       if (this.showLesson(argSliceNumber)) {
         if (currSlice != argSliceNumber || this.arrButtonWords.length == 0) {
           this.buildButtons(argSliceNumber)

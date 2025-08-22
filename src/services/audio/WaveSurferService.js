@@ -58,6 +58,11 @@ export default class WaveSurferService {
     this.ws.setPlaybackRate(rate)
   }
 
+  empty() {
+    if (!this.ws) return
+    if (typeof this.ws.empty === 'function') this.ws.empty()
+  }
+
   on(event, cb) {
     if (!this.ws) return () => {}
     this.ws.on(event, cb)

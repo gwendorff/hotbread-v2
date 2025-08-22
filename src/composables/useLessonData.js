@@ -1,7 +1,12 @@
-import parseLessonData from '../services/data/LessonParser'
-import lesson0 from '../fixtures/lesson0.json'
-import { useUiStore } from '../stores/uiStore'
-import { useLessonStore } from '../stores/lessonStore'
+import parseLessonData from '@/services/data/LessonParser'
+import lesson0 from '@/fixtures/lesson0.json'
+import { useUiStore } from '@/stores/uiStore'
+import { useLessonStore } from '@/stores/lessonStore'
+import AirtableService from '@/services/data/AirtableService'
+import { mapAirtableRecordsToRawRows } from '@/services/data/airtableMapper'
+
+const DATA_SOURCE = (import.meta.env.VITE_DATA_SOURCE || 'fixtures').toLowerCase()
+const DEFAULT_AT_LESSON = import.meta.env.VITE_AIRTABLE_DEFAULT_LESSON || '2.14.1'
 
 export default function useLessonData() {
   const ui = useUiStore()
@@ -15,12 +20,20 @@ export default function useLessonData() {
     }
   }
 
+  function indexToAirtableTable(idx = 0) {
+    if (idx === 0) return DEFAULT_AT_LESSON
+    return DEFAULT_AT_LESSON // extensible a futuro
+  }
+
   async function loadLessonByIndex(idx = 0) {
+    if (DATA_SOURCE === 'airtable') {
+      const table = indexToAirtableTable(idx)
+      return await loadLessonFromAirtable(table)
+    }
     ui.startLoading()
     try {
       const raw = await Promise.resolve(getFakeLessonByIndex(idx))
       const parsed = parseLessonData(raw)
-      // Persist in store for global access
       lessonStore.setLesson(parsed)
       return parsed
     } catch (e) {
@@ -31,5 +44,30 @@ export default function useLessonData() {
     }
   }
 
-  return { loadLessonByIndex }
+  async function loadLessonFromAirtable(tableName) {
+    ui.startLoading()
+    try {
+      const records = await AirtableService.getLessonRecordsByTable(tableName)
+      const rawRows = mapAirtableRecordsToRawRows(records, { tableName })
+      const parsed = parseLessonData(rawRows)
+      lessonStore.setLesson(parsed)
+      return parsed
+    } catch (e) {
+      console.error('Airtable load failed, falling back to fixtures:', e)
+      // Fallback a fixtures
+      try {
+        const raw = getFakeLessonByIndex(0)
+        const parsed = parseLessonData(raw)
+        lessonStore.setLesson(parsed)
+        ui.$q?.notify?.({ type: 'warning', message: 'Airtable falló, usando datos locales', position: 'top-right' })
+        return parsed
+      } catch (_) {}
+      ui.setError(e?.message || 'Failed to load lesson from Airtable')
+      throw e
+    } finally {
+      ui.stopLoading()
+    }
+  }
+
+  return { loadLessonByIndex, loadLessonFromAirtable }
 }

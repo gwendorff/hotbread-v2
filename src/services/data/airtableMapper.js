@@ -1,0 +1,49 @@
+// airtableMapper.js
+// Transforma registros de Airtable (REST) al arreglo de filas crudas
+// esperado por parseLessonData()
+
+function toNum(v, def = 0) {
+  const n = Number(v)
+  return Number.isFinite(n) ? n : def
+}
+
+function toBool01(v) {
+  if (v === 1 || v === '1' || v === true) return 1
+  return 0
+}
+
+function toTextOrNull(v) {
+  if (v === undefined || v === null) return null
+  const s = String(v)
+  return s.length ? s : null
+}
+
+export function mapAirtableRecordsToRawRows(records = [], { tableName = '' } = {}) {
+  const rows = []
+  for (let i = 0; i < records.length; i++) {
+    const rec = records[i]
+    const f = rec?.fields || {}
+    rows.push({
+      name: f.name || (i === 0 ? `Lesson ${tableName}` : undefined),
+      voicefile: f.voicefile || (i === 0 ? '' : undefined),
+      msg: f.msg ?? null,
+      begin: toNum(f.begin),
+      end: toNum(f.end),
+      beginslow: toNum(f.beginslow, toNum(f.begin)),
+      endslow: toNum(f.endslow, toNum(f.end)),
+      isheader: toBool01(f.isheader),
+      text: toTextOrNull(f.text),
+      ipa: f.ipa || '',
+      offset: toNum(f.offset),
+      offsetslow: toNum(f.offsetslow, toNum(f.offset)),
+      endslice: toBool01(f.endslice),
+    })
+  }
+
+  // Asegurar que la primera fila lleve nombre/voicefile para el parser
+  if (rows.length > 0) {
+    if (!rows[0].name) rows[0].name = `Lesson ${tableName || ''}`.trim()
+    if (rows[0].voicefile === undefined) rows[0].voicefile = ''
+  }
+  return rows
+}

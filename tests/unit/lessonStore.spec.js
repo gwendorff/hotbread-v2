@@ -51,5 +51,38 @@ describe('lessonStore selection helpers', () => {
     store.setNextToPlay(0, 1)
     expect(store.sliceFlags[0].nextToPlay).toBe(1)
   })
+
+  it('setWordOffset/getWordOffset override and default behavior', () => {
+    const store = useLessonStore()
+    // slow/normal defaults come from lesson words; use 2 words
+    const lesson = makeLesson([2])
+    // add timing defaults on mocked words
+    lesson.slices[0].words[0].beginNormal = 0.1
+    lesson.slices[0].words[0].endNormal = 0.5
+    lesson.slices[0].words[0].offsetNormal = -0.02
+    lesson.slices[0].words[0].beginSlow = 0.2
+    lesson.slices[0].words[0].endSlow = 0.6
+    lesson.slices[0].words[0].offsetSlow = -0.03
+
+    lesson.slices[0].words[1].beginNormal = 0.6
+    lesson.slices[0].words[1].endNormal = 1.0
+    lesson.slices[0].words[1].offsetNormal = 0
+    lesson.slices[0].words[1].beginSlow = 0.7
+    lesson.slices[0].words[1].endSlow = 1.1
+    lesson.slices[0].words[1].offsetSlow = 0
+
+    store.setLesson(lesson)
+    // default offsets
+    expect(store.getWordOffset(0, 0, false)).toBe(-0.02)
+    expect(store.getWordOffset(0, 0, true)).toBe(-0.03)
+    expect(store.getWordOffset(0, 1, false)).toBe(0)
+
+    // override word 0
+    store.setWordOffset(0, 0, -0.1)
+    expect(store.getWordOffset(0, 0, false)).toBe(-0.1)
+    // clear override by setting non-number
+    store.setWordOffset(0, 0, null)
+    expect(store.getWordOffset(0, 0, false)).toBe(-0.02)
+  })
 })
 

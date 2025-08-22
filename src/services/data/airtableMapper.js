@@ -42,8 +42,12 @@ export function mapAirtableRecordsToRawRows(records = [], { tableName = '' } = {
 
   // Asegurar que la primera fila lleve nombre/voicefile para el parser
   if (rows.length > 0) {
-    if (!rows[0].name) rows[0].name = `Lesson ${tableName || ''}`.trim()
-    if (rows[0].voicefile === undefined) rows[0].voicefile = ''
+    // Buscar primeros valores no vacíos en todo el set
+    const firstName = rows.find(r => r && r.name)?.name
+    const firstVoice = rows.find(r => r && r.voicefile)?.voicefile
+
+    if (!rows[0].name) rows[0].name = firstName || `Lesson ${tableName || ''}`.trim()
+    if (!rows[0].voicefile) rows[0].voicefile = firstVoice || `${tableName || ''}`.trim()
   }
   return rows
 }

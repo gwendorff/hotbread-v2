@@ -49,10 +49,14 @@ export default function useLessonData() {
     try {
       const records = await AirtableService.getLessonRecordsByTable(tableName)
       const rawRows = mapAirtableRecordsToRawRows(records, { tableName })
-      const parsed = parseLessonData(rawRows)
-      // TEMP: log JSON of current lesson loaded from Airtable
+      // TEMP: log raw rows to compare with fixtures structure
       try {
-        // Avoid logging secrets; only lesson data
+        // eslint-disable-next-line no-console
+        console.log('[Airtable] Raw rows for parser (compare to fixtures):\n', JSON.stringify(rawRows, null, 2))
+      } catch (_) {}
+      const parsed = parseLessonData(rawRows)
+      // TEMP: also log normalized just for visibility
+      try {
         // eslint-disable-next-line no-console
         console.log('[Airtable] Current lesson (normalized):\n', JSON.stringify(parsed, null, 2))
       } catch (_) {}

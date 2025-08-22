@@ -43,12 +43,12 @@
 </template>
 
 <script>
-import { EventBus } from "../../services/event-bus.js"
-import useAudioPlayer from "../../composables/useAudioPlayer"
-import useLessonData from "../../composables/useLessonData"
-import { useLessonStore } from "../../stores/lessonStore"
-import { useAudioStore } from "../../stores/audioStore"
-import { useUiStore } from "../../stores/uiStore"
+import { EventBus } from "@/services/event-bus.js"
+import useAudioPlayer from "@/composables/useAudioPlayer"
+import useLessonData from "@/composables/useLessonData"
+import { useLessonStore } from "@/stores/lessonStore"
+import { useAudioStore } from "@/stores/audioStore"
+import { useUiStore } from "@/stores/uiStore"
 import SlicesBar from './SlicesBar.vue'
 import WaveformContainer from './WaveformContainer.vue'
 import PlaybackControls from './PlaybackControls.vue'

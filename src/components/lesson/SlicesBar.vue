@@ -9,7 +9,7 @@
 </template>
 
 <script>
-import AnimationManager from '../../services/animations/AnimationManager'
+import AnimationManager from '@/services/animations/AnimationManager'
 
 export default {
   name: 'SlicesBar',

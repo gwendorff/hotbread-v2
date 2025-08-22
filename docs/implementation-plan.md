@@ -102,6 +102,7 @@ Fuera de alcance:
 - WaveformContainer.vue: encapsula instancia de WaveSurfer, canvas y eventos.
 - PlaybackControls.vue: play/pause, anterior/siguiente, volumen, velocidad.
 - SlicesBar.vue: visualización de slices/progreso, navegación por slice.
+- LessonNav.vue: navegación entre lecciones (Airtable) con prev/next y selector; se muestra debajo de SlicesBar.
 - WordButtons.vue: botones por palabra del slice activo.
 - HeaderButtons.vue: acciones de nivel superior (cargar, reiniciar, etc.).
 - LessonView.vue: compone los anteriores y orquesta el layout; `Index.vue` simplemente lo renderiza.
@@ -265,7 +266,7 @@ Fase 3 – Consolidación de datos fake
 
 Fase 4 – Componentización UI (completo)
 - Crear `LessonView.vue` y usarlo desde `Index.vue`. (completo)
-- Subcomponentes creados e integrados: `WaveformContainer.vue`, `PlaybackControls.vue`, `SlicesBar.vue`, `WordButtons.vue`, `HeaderButtons.vue`.
+- Subcomponentes creados e integrados: `WaveformContainer.vue`, `PlaybackControls.vue`, `SlicesBar.vue`, `LessonNav.vue` (nuevo), `WordButtons.vue`, `HeaderButtons.vue`.
   - Las animaciones de la barra de progreso fueron encapsuladas en `SlicesBar` (internamente usa `AnimationManager`); `LessonView` interactúa mediante `ref` para llenar/animar/pausar.
 - Entregable: UI equivalente, código modular. (completo)
 
@@ -280,20 +281,25 @@ Fase 6 – Pulido y limpieza
 - Agregar pruebas unitarias de utils y parser. (parcial: LessonParser y lessonStore cubiertos con Vitest)
 
 Fase 7 – Integración con Airtable (nueva)
-- Objetivo: recuperar lecciones dinámicamente desde Airtable manteniendo el mismo contrato de datos que hoy generan los "fakes" para parseLessonData().
+- Objetivo: recuperar lecciones dinámicamente desde Airtable manteniendo el mismo contrato de datos que hoy generan los "fakes" para parseLessonData(). Añadir navegación entre lecciones.
 - Acciones:
   1) Crear `src/services/data/AirtableService.js` con funciones puras para acceder a Airtable.
-     - Configuración por variables de entorno (Vite): `VITE_AIRTABLE_API_KEY`, `VITE_AIRTABLE_BASE_ID`, `VITE_AIRTABLE_TABLE`.
+     - Configuración por variables de entorno (Vite): `VITE_AIRTABLE_API_KEY`, `VITE_AIRTABLE_BASE_ID`, `VITE_AIRTABLE_TABLE`, `VITE_AIRTABLE_VIEW` (para respetar el orden del view), `VITE_AIRTABLE_INDEX_TABLE` (opcional), `VITE_AIRTABLE_LESSONS_LIST` (fallback CSV).
      - No hardcodear secretos. Usar `.env.local` en desarrollo con placeholders.
   2) Crear un mapeador `src/services/data/airtableMapper.js` que transforme registros Airtable → filas crudas esperadas por `parseLessonData()`.
      - Campos esperados por parseLessonData(): `{ name, voicefile, msg, begin, end, beginslow, endslow, isheader, text, ipa, offset, offsetslow, endslice }`.
-     - Asegurar coerción numérica y valores por defecto.
+     - Asegurar coerción numérica y valores nulos cuando corresponda (no forzar 0). Rellenar `name`/`voicefile` en la primera fila si faltan (usar primer valor o id de tabla).
   3) Extender `src/composables/useLessonData.js` para admitir dos fuentes: `fixtures` (actual) o `airtable` (nuevo) según `VITE_DATA_SOURCE`.
      - Nueva función `loadLessonFromAirtable({ id | index })` que usa `AirtableService` + `airtableMapper` + `parseLessonData()` + `lessonStore.setLesson()`.
      - Fallback: ante error, retornar a fixtures y notificar por Notify.
-  4) Mantener intacta la estructura del modelo normalizado. No cambiar `LessonParser.js` ni los stores.
-  5) Validación: pruebas unitarias del mapeador y smoke test manual con una lección real.
-- Entregable: App puede cargar una lección desde Airtable sin romper la UI ni los tiempos. Toggle mediante `VITE_DATA_SOURCE`.
+  4) Navegación de lecciones (UI): agregar `LessonNav.vue` debajo de `SlicesBar`.
+     - Prev/Next con wrap-around y `<q-select>` para seleccionar por id/label.
+     - Lista de lecciones desde `VITE_AIRTABLE_INDEX_TABLE` (recomendado) o `VITE_AIRTABLE_LESSONS_LIST` (CSV) como fallback; respetar orden del `view`.
+     - Eventos: `select(id)`, `prev()`, `next()`; integración con `useLessonData.loadLessonFromAirtable(id)`.
+     - Estado: deshabilitar durante carga; pausar audio/animación al cambiar.
+  5) Mantener intacta la estructura del modelo normalizado. No cambiar `LessonParser.js` ni los stores.
+  6) Validación: pruebas unitarias del mapeador y smoke test manual con una lección real; navegación entre al menos 3 lecciones.
+- Entregable: App puede cargar y navegar entre lecciones Airtable sin romper la UI ni los tiempos. Toggle mediante `VITE_DATA_SOURCE`.
 
 
 ## 9) Pruebas y validación
@@ -308,7 +314,9 @@ Fase 7 – Integración con Airtable (nueva)
   - Navegación por slices, selección de palabras, animaciones.
 - Requisitos de ejecución:
   - Dev server en HTTPS para APIs Web seguras (`crypto.randomUUID`).
-  - NUEVO: `.env.local` con credenciales Airtable (solo en desarrollo, variables con prefijo VITE_).
+- NUEVO: `.env.local` con credenciales Airtable (solo en desarrollo, variables con prefijo VITE_).
+  - `VITE_AIRTABLE_VIEW` para preservar el orden del view de Airtable.
+  - `VITE_AIRTABLE_INDEX_TABLE` (opcional) o `VITE_AIRTABLE_LESSONS_LIST` para poblar la lista de lecciones.
 
 Criterios de aceptación (por fase):
 - F1: Audio se reproduce, se visualiza waveform, play/pause funciona.
@@ -317,7 +325,7 @@ Criterios de aceptación (por fase):
 - F4: Componentes aislados, `Index.vue` liviano.
 - F5: Estado en Pinia, sin dependencias cíclicas.
 - F6: Sin warnings/errores en consola; pruebas de utilidades pasan.
-- F7: Al seleccionar Airtable como fuente, la app carga al menos una lección real sin cambios en el contrato de datos ni en la UI.
+- F7: Al seleccionar Airtable como fuente, la app carga al menos una lección real sin cambios en el contrato de datos ni en la UI; el usuario puede navegar Prev/Next y seleccionar lección desde un selector, respetando el orden del view.
 
 
 ## 10) Riesgos y mitigaciones
@@ -384,6 +392,7 @@ Total: 6–12 días, según complejidad de componentes UI y pulido final.
 - [x] Documentación de módulos actualizada (este documento)
 - [ ] Integración con Airtable detrás de feature flag y fallback a fixtures
 - [ ] Pruebas unitarias del mapeador Airtable → parseLessonData
+- [ ] Componente `LessonNav.vue` y flujo de navegación entre lecciones integrado en `LessonView`
 
 
 ## 16) Referencias técnicas útiles

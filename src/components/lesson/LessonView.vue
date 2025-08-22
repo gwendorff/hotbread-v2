@@ -1,75 +1,43 @@
 <template>
   <q-page class style="padding-top: 1px;">
     <!-- Progress bar for slices -->
-    <div>
-      <nav :style="{ gridTemplateColumns: `repeat(${slicesBar.length}, 1fr)` }">
-        <div v-for="(index) in slicesBar" :key="index">
-          <div></div>
-        </div>
-      </nav>
-    </div>
+    <SlicesBar ref="slicesBar" :length="slicesBar.length" />
 
     <!-- Waveform container -->
-    <div id="waveform" style="margin: 20px 0;"></div>
+    <WaveformContainer />
 
     <!-- Lesson content -->
     <div class="lesson-content">
       <h4 v-if="sliceMsg">{{ sliceMsg }}</h4>
 
       <!-- Word buttons for lessons -->
-      <div v-if="showButtons" class="word-buttons">
-        <div v-if="showSingleButtons" class="ungroupedButtonWords">
-          <q-btn
-            v-for="(button, index) in arrButtonWords"
-            :key="index"
-            :label="button.label"
-            :color="button.color"
-            class="q-ma-sm"
-            @click="onWord(button.id)"
-          />
-        </div>
-
-        <div v-if="showGroupButton" class="groupedButtonWords">
-          <q-btn-toggle
-            v-model="btnGroupModel"
-            :options="optionsBtnGroupWords"
-            @update:model-value="onWord"
-          />
-        </div>
-      </div>
+      <WordButtons
+        :show-buttons="showButtons"
+        :show-single-buttons="showSingleButtons"
+        :show-group-button="showGroupButton"
+        :arr-button-words="arrButtonWords"
+        :options-btn-group-words="optionsBtnGroupWords"
+        :model-value="btnGroupModel"
+        @update:model-value="val => (btnGroupModel = val)"
+        @word="onWord"
+      />
 
       <!-- Header buttons -->
-      <div v-if="showHeader" class="header-buttons">
-        <q-btn-toggle
-          v-model="btnGroupModelHeader"
-          :options="optionsBtnGroupHeader"
-          @update:model-value="onWordHeader"
-        />
-      </div>
+      <HeaderButtons
+        :show-header="showHeader"
+        :options-btn-group-header="optionsBtnGroupHeader"
+        :model-value="btnGroupModelHeader"
+        @update:model-value="val => (btnGroupModelHeader = val)"
+        @select="onWordHeader"
+      />
 
       <!-- Play controls -->
-      <div class="play-controls q-mt-lg">
-        <q-btn
-          :color="isVoicePlaying ? 'negative' : 'positive'"
-          :icon="isVoicePlaying ? 'pause' : 'play_arrow'"
-          :label="isVoicePlaying ? 'Pause' : 'Play'"
-          @click="playPause"
-          class="q-mr-sm"
-        />
-        <q-btn
-          color="primary"
-          icon="skip_previous"
-          label="Previous"
-          @click="prevSlice"
-          class="q-mr-sm"
-        />
-        <q-btn
-          color="primary"
-          icon="skip_next"
-          label="Next"
-          @click="nextSlice"
-        />
-      </div>
+      <PlaybackControls
+        :is-playing="isVoicePlaying"
+        @playPause="playPause"
+        @prev="prevSlice"
+        @next="nextSlice"
+      />
     </div>
   </q-page>
 </template>
@@ -77,11 +45,15 @@
 <script>
 import { EventBus } from "../../services/event-bus.js"
 import useAudioPlayer from "../../composables/useAudioPlayer"
-import AnimationManager from "../../services/animations/AnimationManager"
 import useLessonData from "../../composables/useLessonData"
 import { useLessonStore } from "../../stores/lessonStore"
 import { useAudioStore } from "../../stores/audioStore"
 import { useUiStore } from "../../stores/uiStore"
+import SlicesBar from './SlicesBar.vue'
+import WaveformContainer from './WaveformContainer.vue'
+import PlaybackControls from './PlaybackControls.vue'
+import WordButtons from './WordButtons.vue'
+import HeaderButtons from './HeaderButtons.vue'
 
 // Debugging variables.
 var shSched = false
@@ -138,10 +110,10 @@ const waitNextSlice = 0.5
 
 export default {
   name: 'LessonView',
+  components: { SlicesBar, WaveformContainer, PlaybackControls, WordButtons, HeaderButtons },
   data () {
     return {
       audio: null,
-      animMgr: null,
       wavesurfer: null,
       lesson: null,
       audioState: null,
@@ -173,7 +145,6 @@ export default {
 
   async mounted () {
     this.audio = useAudioPlayer()
-    this.animMgr = new AnimationManager()
     this.lesson = useLessonStore()
     this.audioState = useAudioStore()
     this.ui = useUiStore()
@@ -533,7 +504,7 @@ export default {
         clearTimeout(timerNextEvent)
         this.isVoicePlaying = false
         this.wavesurfer.pause()
-        if (this.animMgr) this.animMgr.pause()
+        if (this.$refs.slicesBar) this.$refs.slicesBar.pause()
       }
       else {
         this.isVoicePlaying = true
@@ -643,10 +614,10 @@ export default {
       } else {
         durThisBar = 2 * argWordCount * 1000
       }
-      if (argSliceNumber > 0) {
-        if (this.animMgr) this.animMgr.fillPrevBar(this.$el, argSliceNumber)
+      if (argSliceNumber > 0 && this.$refs.slicesBar) {
+        this.$refs.slicesBar.fillPrevBar(argSliceNumber)
       }
-      if (this.animMgr) animation = this.animMgr.playBar(this.$el, argSliceNumber, durThisBar)
+      if (this.$refs.slicesBar) animation = this.$refs.slicesBar.playBar(argSliceNumber, durThisBar)
     },
 
     arrayOK (argArray, argIndex) {
@@ -771,34 +742,5 @@ export default {
 <style lang="stylus">
 body {
   padding: 50px;
-}
-
-.groupedButtonWords {
-  padding-top: 20px;
-}
-
-.ungroupedButtonWords {
-  padding-top: 20px;
-}
-
-nav {
-  box-sizing: border-box;
-  display: grid;
-  grid-column-gap: 0.5em;
-  height: 0.4em;
-  padding: 0 0.1em;
-  padding-top: 0em;
-  width: 100%;
-}
-
-nav > div {
-  background: rgba(0, 0, 0, 0.25);
-  height: 100%;
-}
-
-nav > div > div {
-  background: $primary;
-  height: 100%;
-  width: 0%;
 }
 </style>

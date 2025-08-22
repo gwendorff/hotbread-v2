@@ -261,10 +261,11 @@ Fase 3 – Consolidación de datos fake
 - Remover código muerto relacionado con Google Sheets (imports, servicios, variables de entorno).
 - Entregable: App funcionando íntegramente con datos fake, sin dependencias externas.
 
-Fase 4 – Componentización UI
+Fase 4 – Componentización UI (completo)
 - Crear `LessonView.vue` y usarlo desde `Index.vue`. (completo)
-- Pendiente para futuras subfases: `WaveformContainer.vue`, `PlaybackControls.vue`, `SlicesBar.vue`, `WordButtons.vue`, `HeaderButtons.vue`.
-- Entregable: UI equivalente, código modular. (parcialmente completo)
+- Subcomponentes creados e integrados: `WaveformContainer.vue`, `PlaybackControls.vue`, `SlicesBar.vue`, `WordButtons.vue`, `HeaderButtons.vue`.
+  - Las animaciones de la barra de progreso fueron encapsuladas en `SlicesBar` (internamente usa `AnimationManager`); `LessonView` interactúa mediante `ref` para llenar/animar/pausar.
+- Entregable: UI equivalente, código modular. (completo)
 
 Fase 5 – Estado global
 - Introducir stores de Pinia y mover estados compartidos. (completo: lessonStore, audioStore, uiStore; sliceFlags con selección/offsets)
@@ -347,7 +348,7 @@ Total: 6–12 días, según complejidad de componentes UI y pulido final.
 - [x] Servicios y composables de audio/animación creados y validados (WaveSurferService, AnimationManager, useAudioPlayer)
 - [x] Parser de lecciones con pruebas de utilidades (LessonParser + vitest)
 - [x] Datos fake integrados y sin referencias a Google Sheets (eliminado código y credenciales)
-- [x] UI componentizada y `Index.vue` reducido (LessonView extraído y usado desde Index)
+- [x] UI componentizada y `Index.vue` reducido (LessonView extraído y usado desde Index; subcomponentes: `SlicesBar`, `WaveformContainer`, `PlaybackControls`, `WordButtons`, `HeaderButtons`)
 - [x] Stores de Pinia integrados y probados (lessonStore, audioStore, uiStore + tests)
 - [x] Limpieza final sin warnings/errores en consola (en progreso; principales warnings resueltos)
 - [x] Documentación de módulos actualizada (este documento)

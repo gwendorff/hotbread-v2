@@ -29,11 +29,13 @@ En alcance:
 - Migraciones de AnimeJS y WaveSurfer a patrones actuales.
 - Eliminación de la integración con Google Sheets del frontend; datos provistos por parseLessonData().
 - Pruebas básicas (unitarias de utilidades y smoke tests manuales de UI).
+- NUEVO: Integración incremental con Airtable para recuperar lecciones dinámicamente, manteniendo la misma estructura de datos normalizada (detrás de un feature flag y con fallback a fixtures).
 
 Fuera de alcance:
 - Conversión a TypeScript.
 - Rediseños de UI mayores.
 - Autenticación de usuarios finales o publicación a producción.
+- Backend completo o serverless en producción (para esta iteración). La obtención segura de datos con claves privadas en producción se planificará en una fase posterior.
 
 
 ## 3) Estado actual resumido
@@ -175,7 +177,7 @@ Reglas:
 
 ## 5) Datos de lección con parseLessonData() (sin Google Sheets)
 
-Se elimina completamente la integración con Google Sheets del código (imports, servicios, credenciales y funciones relacionadas). Mientras tanto, la aplicación utilizará exclusivamente datos fake existentes a través de parseLessonData().
+Se elimina completamente la integración con Google Sheets del código (imports, servicios, credenciales y funciones relacionadas). Mientras tanto, la aplicación utilizará exclusivamente datos fake existentes a través de parseLessonData(). En la Fase 7 se añade la posibilidad de cargar datos desde Airtable manteniendo el mismo contrato para el parser.
 
 Directrices:
 - Quitar funciones como `loadLessonFromSheet` y cualquier lógica de autenticación/credenciales.
@@ -277,17 +279,36 @@ Fase 6 – Pulido y limpieza
 - Documentar módulos y flujos. (este documento actualizado)
 - Agregar pruebas unitarias de utils y parser. (parcial: LessonParser y lessonStore cubiertos con Vitest)
 
+Fase 7 – Integración con Airtable (nueva)
+- Objetivo: recuperar lecciones dinámicamente desde Airtable manteniendo el mismo contrato de datos que hoy generan los "fakes" para parseLessonData().
+- Acciones:
+  1) Crear `src/services/data/AirtableService.js` con funciones puras para acceder a Airtable.
+     - Configuración por variables de entorno (Vite): `VITE_AIRTABLE_API_KEY`, `VITE_AIRTABLE_BASE_ID`, `VITE_AIRTABLE_TABLE`.
+     - No hardcodear secretos. Usar `.env.local` en desarrollo con placeholders.
+  2) Crear un mapeador `src/services/data/airtableMapper.js` que transforme registros Airtable → filas crudas esperadas por `parseLessonData()`.
+     - Campos esperados por parseLessonData(): `{ name, voicefile, msg, begin, end, beginslow, endslow, isheader, text, ipa, offset, offsetslow, endslice }`.
+     - Asegurar coerción numérica y valores por defecto.
+  3) Extender `src/composables/useLessonData.js` para admitir dos fuentes: `fixtures` (actual) o `airtable` (nuevo) según `VITE_DATA_SOURCE`.
+     - Nueva función `loadLessonFromAirtable({ id | index })` que usa `AirtableService` + `airtableMapper` + `parseLessonData()` + `lessonStore.setLesson()`.
+     - Fallback: ante error, retornar a fixtures y notificar por Notify.
+  4) Mantener intacta la estructura del modelo normalizado. No cambiar `LessonParser.js` ni los stores.
+  5) Validación: pruebas unitarias del mapeador y smoke test manual con una lección real.
+- Entregable: App puede cargar una lección desde Airtable sin romper la UI ni los tiempos. Toggle mediante `VITE_DATA_SOURCE`.
+
 
 ## 9) Pruebas y validación
 
 - Unitarias (vitest/jest):
   - validation.js, time.js, audio.js.
   - LessonParser.js con datos de ejemplo (casos felices y bordes).
+  - NUEVO: `airtableMapper.js` con datos mockeados que simulen registros reales de Airtable (incluye casos con valores nulos y coerción de tipos).
 - Integración manual:
   - Carga de una lección desde datos fake y reproducción end-to-end.
+  - Carga de una lección real desde Airtable (dev) y verificación de UI/tiempos.
   - Navegación por slices, selección de palabras, animaciones.
 - Requisitos de ejecución:
   - Dev server en HTTPS para APIs Web seguras (`crypto.randomUUID`).
+  - NUEVO: `.env.local` con credenciales Airtable (solo en desarrollo, variables con prefijo VITE_).
 
 Criterios de aceptación (por fase):
 - F1: Audio se reproduce, se visualiza waveform, play/pause funciona.
@@ -296,6 +317,7 @@ Criterios de aceptación (por fase):
 - F4: Componentes aislados, `Index.vue` liviano.
 - F5: Estado en Pinia, sin dependencias cíclicas.
 - F6: Sin warnings/errores en consola; pruebas de utilidades pasan.
+- F7: Al seleccionar Airtable como fuente, la app carga al menos una lección real sin cambios en el contrato de datos ni en la UI.
 
 
 ## 10) Riesgos y mitigaciones
@@ -304,6 +326,9 @@ Criterios de aceptación (por fase):
 - Diferencias de API (AnimeJS/WaveSurfer): encapsular en servicios para minimizar superficie de cambio.
 - Tamaño del refactor: ejecutar por fases con entregables verificables y commits pequeños.
 - Calidad de datos fake: mantener fixtures representativos y casos borde.
+- NUEVO – Gestión de secretos/API Keys: no exponer API keys en el cliente. Uso de `.env.local` en dev (prefijo VITE_) y planificar un proxy/serverless para producción.
+- NUEVO – Esquema Airtable cambiante: aislar mapeo en `airtableMapper.js` y cubrir con tests.
+- NUEVO – Latencia/red: fallback a fixtures si falla la red o Airtable responde lento; mostrar Notify.
 
 
 ## 11) Plan de rollback
@@ -339,6 +364,11 @@ Total: 6–12 días, según complejidad de componentes UI y pulido final.
 - Mensaje “The message port closed before a response was received”: común con HMR/Extensiones; generalmente inofensivo. Verificar extensiones del navegador si interfiere.
 - HTTPS en dev: mantener habilitado para evitar errores de APIs Web seguras.
 - Git: evitar commits masivos; preferir cambios incrementales y revisables.
+- Entorno: crear `.env.local` (no commitear) con:
+  - `VITE_AIRTABLE_API_KEY={{AIRTABLE_API_KEY}}`
+  - `VITE_AIRTABLE_BASE_ID={{AIRTABLE_BASE_ID}}`
+  - `VITE_AIRTABLE_TABLE={{AIRTABLE_TABLE}}`
+  - `VITE_DATA_SOURCE=fixtures | airtable`
 
 
 ## 15) Checklist de handoff para el siguiente agente
@@ -352,6 +382,8 @@ Total: 6–12 días, según complejidad de componentes UI y pulido final.
 - [x] Stores de Pinia integrados y probados (lessonStore, audioStore, uiStore + tests)
 - [x] Limpieza final sin warnings/errores en consola (en progreso; principales warnings resueltos)
 - [x] Documentación de módulos actualizada (este documento)
+- [ ] Integración con Airtable detrás de feature flag y fallback a fixtures
+- [ ] Pruebas unitarias del mapeador Airtable → parseLessonData
 
 
 ## 16) Referencias técnicas útiles
@@ -359,4 +391,5 @@ Total: 6–12 días, según complejidad de componentes UI y pulido final.
 - AnimeJS v4: named exports `animate`, `createTimeline`.
 - WaveSurfer.js v6: API estable para crear, cargar y escuchar eventos.
 - mitt: event bus simple y eficaz para Vue 3.
+- NUEVO – Airtable: usar el patrón del proyecto v3 como referencia (test de conexión y estructura). En esta app, encapsular en `AirtableService` y `airtableMapper` para mantener el contrato actual.
 

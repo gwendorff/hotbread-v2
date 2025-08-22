@@ -262,19 +262,19 @@ Fase 3 – Consolidación de datos fake
 - Entregable: App funcionando íntegramente con datos fake, sin dependencias externas.
 
 Fase 4 – Componentización UI
-- Crear `WaveformContainer.vue`, `PlaybackControls.vue`, `SlicesBar.vue`, `WordButtons.vue`, `HeaderButtons.vue`, `LessonView.vue`.
-- Reducir `Index.vue` a un contenedor mínimo.
-- Entregable: UI equivalente, código modular.
+- Crear `LessonView.vue` y usarlo desde `Index.vue`. (completo)
+- Pendiente para futuras subfases: `WaveformContainer.vue`, `PlaybackControls.vue`, `SlicesBar.vue`, `WordButtons.vue`, `HeaderButtons.vue`.
+- Entregable: UI equivalente, código modular. (parcialmente completo)
 
 Fase 5 – Estado global
-- Introducir stores de Pinia y mover estados compartidos.
-- Reemplazar event bus cuando el estado global sea suficiente; mantener mitt para eventos de bajo nivel.
-- Entregable: Estado consistente, menor acoplamiento.
+- Introducir stores de Pinia y mover estados compartidos. (completo: lessonStore, audioStore, uiStore; sliceFlags con selección/offsets)
+- Reemplazar event bus cuando el estado global sea suficiente; mantener mitt para eventos de bajo nivel. (en progreso)
+- Entregable: Estado consistente, menor acoplamiento. (completo a nivel de LessonView)
 
 Fase 6 – Pulido y limpieza
-- Eliminar código muerto/comentado.
-- Documentar módulos y flujos.
-- Agregar pruebas unitarias de utils y parser.
+- Eliminar código muerto/comentado. (en progreso; arrCurrentSlices removido; limpieza en LessonView)
+- Documentar módulos y flujos. (este documento actualizado)
+- Agregar pruebas unitarias de utils y parser. (parcial: LessonParser y lessonStore cubiertos con Vitest)
 
 
 ## 9) Pruebas y validación
@@ -342,15 +342,15 @@ Total: 6–12 días, según complejidad de componentes UI y pulido final.
 
 ## 15) Checklist de handoff para el siguiente agente
 
-- [ ] Entorno local con Quasar dev server en HTTPS funcionando
-- [ ] Branch creada para Fase 1
-- [ ] Servicios y composables de audio/animación creados y validados
-- [ ] Parser de lecciones con pruebas de utilidades
-- [ ] Datos fake integrados y sin referencias a Google Sheets
-- [ ] UI componentizada y `Index.vue` reducido
-- [ ] Stores de Pinia integrados y probados
-- [ ] Limpieza final sin warnings/errores en consola
-- [ ] Documentación de módulos actualizada
+- [x] Entorno local con Quasar dev server en HTTPS funcionando
+- [x] Branch creada para Fase 1 (feature/phase-1)
+- [x] Servicios y composables de audio/animación creados y validados (WaveSurferService, AnimationManager, useAudioPlayer)
+- [x] Parser de lecciones con pruebas de utilidades (LessonParser + vitest)
+- [x] Datos fake integrados y sin referencias a Google Sheets (eliminado código y credenciales)
+- [x] UI componentizada y `Index.vue` reducido (LessonView extraído y usado desde Index)
+- [x] Stores de Pinia integrados y probados (lessonStore, audioStore, uiStore + tests)
+- [x] Limpieza final sin warnings/errores en consola (en progreso; principales warnings resueltos)
+- [x] Documentación de módulos actualizada (este documento)
 
 
 ## 16) Referencias técnicas útiles

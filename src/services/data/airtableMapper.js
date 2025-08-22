@@ -2,7 +2,7 @@
 // Transforma registros de Airtable (REST) al arreglo de filas crudas
 // esperado por parseLessonData()
 
-function toNum(v, def = 0) {
+function toNum(v, def = null) {
   const n = Number(v)
   return Number.isFinite(n) ? n : def
 }
@@ -50,4 +50,17 @@ export function mapAirtableRecordsToRawRows(records = [], { tableName = '' } = {
     if (!rows[0].voicefile) rows[0].voicefile = firstVoice || `${tableName || ''}`.trim()
   }
   return rows
+}
+
+export function mapIndexRecordsToLessonList(records = []) {
+  return (records || [])
+    .map(r => {
+      const f = r?.fields || {}
+      const id = f.table || r.id || ''
+      const active = f.active !== false
+      const title = f.title || ''
+      const label = title ? `${id} – ${title}` : id
+      return { id, label, active, order: typeof f.order === 'number' ? f.order : null }
+    })
+    .filter(x => x.id)
 }

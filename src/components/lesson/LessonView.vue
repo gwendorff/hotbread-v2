@@ -3,6 +3,18 @@
     <!-- Progress bar for slices -->
     <SlicesBar ref="slicesBar" :length="slicesBar.length" />
 
+    <!-- Lesson navigation (Airtable only) -->
+    <LessonNav
+      v-if="showLessonNav"
+      :visible="showLessonNav"
+      :lessons="lessonsList"
+      :current-id="currentLessonId"
+      :loading="isLessonsLoading"
+      @prev="onPrevLesson"
+      @next="onNextLesson"
+      @select="onSelectLesson"
+    />
+
     <!-- Waveform container -->
     <WaveformContainer />
 
@@ -50,6 +62,7 @@ import { useLessonStore } from "@/stores/lessonStore"
 import { useAudioStore } from "@/stores/audioStore"
 import { useUiStore } from "@/stores/uiStore"
 import SlicesBar from './SlicesBar.vue'
+import LessonNav from './LessonNav.vue'
 import WaveformContainer from './WaveformContainer.vue'
 import PlaybackControls from './PlaybackControls.vue'
 import WordButtons from './WordButtons.vue'
@@ -110,7 +123,7 @@ const waitNextSlice = 0.5
 
 export default {
   name: 'LessonView',
-  components: { SlicesBar, WaveformContainer, PlaybackControls, WordButtons, HeaderButtons },
+  components: { SlicesBar, LessonNav, WaveformContainer, PlaybackControls, WordButtons, HeaderButtons },
   data () {
     return {
       audio: null,
@@ -138,7 +151,13 @@ export default {
       optionsBtnGroupWords: [],
       optionsBtnGroupHeader: [],
       newLesson: "",
-      lessonFromFile: false
+      lessonFromFile: false,
+
+      // Lessons navigation
+      lessonsList: [],
+      currentLessonId: null,
+      isLessonsLoading: false,
+      dataSource: (import.meta.env.VITE_DATA_SOURCE || 'fixtures').toLowerCase(),
 
     }
   },
@@ -149,6 +168,11 @@ export default {
     this.audioState = useAudioStore()
     this.ui = useUiStore()
     if (!this.wavesurfer) this.createWaveSurfer()
+
+    // Load lessons list if Airtable
+    if (this.dataSource === 'airtable') {
+      await this.initLessonsList()
+    }
 
     EventBus.$on("musicTrackChanged", volumeTrack => {
       this.volumeSoundTrack = volumeTrack / 100
@@ -235,6 +259,9 @@ export default {
   },
 
   computed: {
+    showLessonNav () {
+      return this.dataSource === 'airtable' && Array.isArray(this.lessonsList) && this.lessonsList.length > 0
+    },
     isVoicePlaying: {
       get () { return this.audioState?.isPlaying ?? false },
       set (v) { this.audioState?.setPlaying(!!v) }
@@ -255,6 +282,29 @@ export default {
   },
 
   methods: {
+    async initLessonsList () {
+      try {
+        this.isLessonsLoading = true
+        const { listLessons } = useLessonData()
+        const list = await listLessons()
+        this.lessonsList = list
+        // pick current
+        const preferred = import.meta.env.VITE_AIRTABLE_DEFAULT_LESSON || null
+        const found = list.find(l => l.id === preferred) || list[0]
+        if (found) {
+          this.currentLessonId = found.id
+          // If we landed here without data loaded yet (first render), ensure load occurs
+          // We rely on the initial call to loadLessonFromSheet(currentLesson) which loads index 0
+          // For Airtable, explicitly load
+          await this.loadLessonByTable(found.id)
+        }
+      } catch (e) {
+        console.warn('Failed to init lessons list', e)
+      } finally {
+        this.isLessonsLoading = false
+      }
+    },
+
     notifyUser (msg, isError = false) {
       this.$q.notify({
         message: msg,
@@ -496,6 +546,43 @@ export default {
       }
       else { this.audioSoundTrack.volume = 0.0 }
       this.soundTrackMuted = !this.soundTrackMuted
+    },
+
+    async loadLessonByTable (tableId) {
+      try {
+        this.isLessonsLoading = true
+        const { loadLessonFromAirtable } = useLessonData()
+        await loadLessonFromAirtable(String(tableId))
+        this.currentLessonId = String(tableId)
+        // Emit events to refresh UI as legacy flow expects
+        setTimeout(() => {
+          EventBus.$emit('googleSheetLoaded')
+          EventBus.$emit('lesson:loaded')
+        }, 0)
+      } catch (e) {
+        this.notifyUser('Failed to load lesson: ' + (e?.message || ''), true)
+      } finally {
+        this.isLessonsLoading = false
+      }
+    },
+
+    onPrevLesson () {
+      if (!this.lessonsList.length) return
+      const idx = this.lessonsList.findIndex(l => l.id === this.currentLessonId)
+      const prevIdx = (idx - 1 + this.lessonsList.length) % this.lessonsList.length
+      this.loadLessonByTable(this.lessonsList[prevIdx].id)
+    },
+
+    onNextLesson () {
+      if (!this.lessonsList.length) return
+      const idx = this.lessonsList.findIndex(l => l.id === this.currentLessonId)
+      const nextIdx = (idx + 1) % this.lessonsList.length
+      this.loadLessonByTable(this.lessonsList[nextIdx].id)
+    },
+
+    onSelectLesson (id) {
+      if (!id || id === this.currentLessonId) return
+      this.loadLessonByTable(id)
     },
 
     playPause () {

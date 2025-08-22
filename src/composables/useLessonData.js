@@ -3,7 +3,7 @@ import lesson0 from '@/fixtures/lesson0.json'
 import { useUiStore } from '@/stores/uiStore'
 import { useLessonStore } from '@/stores/lessonStore'
 import AirtableService from '@/services/data/AirtableService'
-import { mapAirtableRecordsToRawRows } from '@/services/data/airtableMapper'
+import { mapAirtableRecordsToRawRows, mapIndexRecordsToLessonList } from '@/services/data/airtableMapper'
 
 const DATA_SOURCE = (import.meta.env.VITE_DATA_SOURCE || 'fixtures').toLowerCase()
 const DEFAULT_AT_LESSON = import.meta.env.VITE_AIRTABLE_DEFAULT_LESSON || '2.14.1'
@@ -44,6 +44,22 @@ export default function useLessonData() {
     }
   }
 
+  async function listLessons() {
+    if (DATA_SOURCE !== 'airtable') return [{ id: 'lesson0', label: 'Lesson 0' }]
+    try {
+      const indexRecords = await AirtableService.listLessonsFromIndex()
+      const list = mapIndexRecordsToLessonList(indexRecords)
+      // si hay order, ordenar por order; si no, mantener orden del view tal como vino
+      const ordered = list.some(x => x.order !== null)
+        ? [...list].sort((a, b) => (a.order ?? 0) - (b.order ?? 0))
+        : list
+      return ordered.filter(x => x.active !== false)
+    } catch (e) {
+      console.warn('Failed to list lessons, using fallback:', e)
+      return [{ id: DEFAULT_AT_LESSON, label: DEFAULT_AT_LESSON }]
+    }
+  }
+
   async function loadLessonFromAirtable(tableName) {
     ui.startLoading()
     try {
@@ -79,5 +95,10 @@ export default function useLessonData() {
     }
   }
 
-  return { loadLessonByIndex, loadLessonFromAirtable }
+  async function loadLessonById(id) {
+    if (DATA_SOURCE === 'airtable') return await loadLessonFromAirtable(id)
+    return await loadLessonByIndex(0)
+  }
+
+  return { loadLessonByIndex, loadLessonFromAirtable, listLessons, loadLessonById }
 }

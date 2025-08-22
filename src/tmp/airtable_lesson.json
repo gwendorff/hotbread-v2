@@ -1,0 +1,881 @@
+{
+  "hasHeader": true,
+  "slices": [
+    {
+      "header": false,
+      "words": [
+        {
+          "text": "bud",
+          "IPA": "bʌd",
+          "beginNormal": 96.71,
+          "endNormal": 97.22,
+          "offsetNormal": -0.12,
+          "beginSlow": 88.51,
+          "endSlow": 89.18,
+          "offsetSlow": -0.19
+        }
+      ],
+      "msg": null,
+      "beginNormal": 96.71,
+      "endNormal": 97.22,
+      "beginSlow": 88.51,
+      "endSlow": 89.18
+    },
+    {
+      "header": false,
+      "words": [
+        {
+          "text": "hit",
+          "IPA": "hɪt",
+          "beginNormal": 43.87,
+          "endNormal": 44.28,
+          "offsetNormal": -0.07,
+          "beginSlow": 39.96,
+          "endSlow": 40.5,
+          "offsetSlow": -0.16
+        },
+        {
+          "text": "hut",
+          "IPA": "hʌt",
+          "beginNormal": 45.79,
+          "endNormal": 46.32,
+          "offsetNormal": -0.11,
+          "beginSlow": 42.52,
+          "endSlow": 43.22,
+          "offsetSlow": -0.13
+        }
+      ],
+      "msg": null,
+      "beginNormal": 43.87,
+      "endNormal": 46.32,
+      "beginSlow": 39.96,
+      "endSlow": 43.22
+    },
+    {
+      "header": false,
+      "words": [
+        {
+          "text": "luck",
+          "IPA": "lʌk",
+          "beginNormal": 68.23,
+          "endNormal": 68.8,
+          "offsetNormal": -0.12,
+          "beginSlow": 61.66,
+          "endSlow": 62.41,
+          "offsetSlow": -0.17
+        }
+      ],
+      "msg": null,
+      "beginNormal": 68.23,
+      "endNormal": 68.8,
+      "beginSlow": 61.66,
+      "endSlow": 62.41
+    },
+    {
+      "header": false,
+      "words": [
+        {
+          "text": "net",
+          "IPA": "nɛt",
+          "beginNormal": 25.27,
+          "endNormal": 25.8,
+          "offsetNormal": -0.13,
+          "beginSlow": 24.1,
+          "endSlow": 24.79,
+          "offsetSlow": -0.21
+        },
+        {
+          "text": "short e",
+          "IPA": "ɛ",
+          "beginNormal": 8.97,
+          "endNormal": 10.06,
+          "offsetNormal": -0.18,
+          "beginSlow": 9.05,
+          "endSlow": 10.14,
+          "offsetSlow": -0.18
+        },
+        {
+          "text": "bat",
+          "IPA": "bæt",
+          "beginNormal": 80.15,
+          "endNormal": 80.75,
+          "offsetNormal": -0.1,
+          "beginSlow": 71.52,
+          "endSlow": 72.31,
+          "offsetSlow": -0.18
+        },
+        {
+          "text": "putt",
+          "IPA": "pʌt",
+          "beginNormal": 37.59,
+          "endNormal": 38.06,
+          "offsetNormal": -0.1,
+          "beginSlow": 36.22,
+          "endSlow": 36.84,
+          "offsetSlow": -0.15
+        }
+      ],
+      "msg": null,
+      "beginNormal": 25.27,
+      "endNormal": 38.06,
+      "beginSlow": 24.1,
+      "endSlow": 36.84
+    },
+    {
+      "header": false,
+      "words": [
+        {
+          "text": "stuck",
+          "IPA": "stʌk",
+          "beginNormal": 53.06,
+          "endNormal": 53.62,
+          "offsetNormal": -0.22,
+          "beginSlow": 48.69,
+          "endSlow": 49.43,
+          "offsetSlow": -0.35
+        }
+      ],
+      "msg": null,
+      "beginNormal": 53.06,
+      "endNormal": 53.62,
+      "beginSlow": 48.69,
+      "endSlow": 49.43
+    },
+    {
+      "header": false,
+      "words": [
+        {
+          "text": "knit",
+          "IPA": "nɪt",
+          "beginNormal": 26.24,
+          "endNormal": 26.77,
+          "offsetNormal": -0.15,
+          "beginSlow": 25.39,
+          "endSlow": 26.02,
+          "offsetSlow": -0.22
+        },
+        {
+          "text": "said",
+          "IPA": "sɛd",
+          "beginNormal": 73.61,
+          "endNormal": 74.19,
+          "offsetNormal": -0.19,
+          "beginSlow": 65.37,
+          "endSlow": 66.14,
+          "offsetSlow": -0.29
+        },
+        {
+          "text": "bet",
+          "IPA": "bɛt",
+          "beginNormal": 81.09,
+          "endNormal": 81.62,
+          "offsetNormal": -0.12,
+          "beginSlow": 72.77,
+          "endSlow": 73.47,
+          "offsetSlow": -0.18
+        },
+        {
+          "text": "tan",
+          "IPA": "tæn",
+          "beginNormal": 107.88,
+          "endNormal": 108.41,
+          "offsetNormal": -0.07,
+          "beginSlow": 96.87,
+          "endSlow": 97.57,
+          "offsetSlow": -0.14
+        },
+        {
+          "text": "short o",
+          "IPA": "oʊ",
+          "beginNormal": 11.79,
+          "endNormal": 12.69,
+          "offsetNormal": -0.18,
+          "beginSlow": 11.87,
+          "endSlow": 12.78,
+          "offsetSlow": -0.18
+        },
+        {
+          "text": "trek",
+          "IPA": "trɛk",
+          "beginNormal": 101.73,
+          "endNormal": 102.22,
+          "offsetNormal": -0.07,
+          "beginSlow": 92.19,
+          "endSlow": 92.84,
+          "offsetSlow": -0.12
+        },
+        {
+          "text": "neck",
+          "IPA": "nɛk",
+          "beginNormal": 123.14,
+          "endNormal": 123.63,
+          "offsetNormal": -0.14,
+          "beginSlow": 110.29,
+          "endSlow": 110.95,
+          "offsetSlow": -0.19
+        },
+        {
+          "text": "pack",
+          "IPA": "pæk",
+          "beginNormal": 15.52,
+          "endNormal": 16.05,
+          "offsetNormal": -0.06,
+          "beginSlow": 15.54,
+          "endSlow": 16.24,
+          "offsetSlow": -0.14
+        }
+      ],
+      "msg": null,
+      "beginNormal": 26.24,
+      "endNormal": 16.05,
+      "beginSlow": 25.39,
+      "endSlow": 16.24
+    },
+    {
+      "header": false,
+      "words": [
+        {
+          "text": "pit",
+          "IPA": "pɪt",
+          "beginNormal": 35.58,
+          "endNormal": 36,
+          "offsetNormal": -0.09,
+          "beginSlow": 33.54,
+          "endSlow": 34.09,
+          "offsetSlow": -0.15
+        },
+        {
+          "text": "pock",
+          "IPA": "pɑk",
+          "beginNormal": 18.32,
+          "endNormal": 18.81,
+          "offsetNormal": -0.11,
+          "beginSlow": 19.28,
+          "endSlow": 19.93,
+          "offsetSlow": -0.14
+        },
+        {
+          "text": "lock",
+          "IPA": "lɑk",
+          "beginNormal": 67.36,
+          "endNormal": 67.89,
+          "offsetNormal": -0.13,
+          "beginSlow": 60.5,
+          "endSlow": 61.19,
+          "offsetSlow": -0.13
+        },
+        {
+          "text": "cut",
+          "IPA": "kʌt",
+          "beginNormal": 61,
+          "endNormal": 61.54,
+          "offsetNormal": -0.09,
+          "beginSlow": 55.64,
+          "endSlow": 56.37,
+          "offsetSlow": -0.13
+        }
+      ],
+      "msg": null,
+      "beginNormal": 35.58,
+      "endNormal": 61.54,
+      "beginSlow": 33.54,
+      "endSlow": 56.37
+    },
+    {
+      "header": false,
+      "words": [
+        {
+          "text": "pat",
+          "IPA": "pæt",
+          "beginNormal": 33.63,
+          "endNormal": 34.19,
+          "offsetNormal": -0.1,
+          "beginSlow": 30.93,
+          "endSlow": 31.68,
+          "offsetSlow": -0.19
+        },
+        {
+          "text": "knock",
+          "IPA": "nɑk",
+          "beginNormal": 125.02,
+          "endNormal": 125.65,
+          "offsetNormal": -0.15,
+          "beginSlow": 112.8,
+          "endSlow": 113.62,
+          "offsetSlow": -0.19
+        },
+        {
+          "text": "hum",
+          "IPA": "hʌm",
+          "beginNormal": 90.02,
+          "endNormal": 90.55,
+          "offsetNormal": -0.06,
+          "beginSlow": 82.21,
+          "endSlow": 82.92,
+          "offsetSlow": -0.18
+        }
+      ],
+      "msg": null,
+      "beginNormal": 33.63,
+      "endNormal": 90.55,
+      "beginSlow": 30.93,
+      "endSlow": 82.92
+    },
+    {
+      "header": false,
+      "words": [
+        {
+          "text": "stick",
+          "IPA": "stɪk",
+          "beginNormal": 51.04,
+          "endNormal": 51.66,
+          "offsetNormal": -0.29,
+          "beginSlow": 45.82,
+          "endSlow": 46.82,
+          "offsetSlow": -0.51
+        },
+        {
+          "text": "short i",
+          "IPA": "ɪ",
+          "beginNormal": 10.26,
+          "endNormal": 11.25,
+          "offsetNormal": -0.18,
+          "beginSlow": 10.34,
+          "endSlow": 11.33,
+          "offsetSlow": -0.18
+        },
+        {
+          "text": "stack",
+          "IPA": "stæk",
+          "beginNormal": 50.03,
+          "endNormal": 50.77,
+          "offsetNormal": -0.29,
+          "beginSlow": 44.66,
+          "endSlow": 45.58,
+          "offsetSlow": -0.41
+        },
+        {
+          "text": "peck",
+          "IPA": "pɛk",
+          "beginNormal": 16.41,
+          "endNormal": 17.05,
+          "offsetNormal": -0.11,
+          "beginSlow": 16.73,
+          "endSlow": 17.35,
+          "offsetSlow": -0.14
+        },
+        {
+          "text": "nut",
+          "IPA": "nʌt",
+          "beginNormal": 28.35,
+          "endNormal": 28.9,
+          "offsetNormal": -0.11,
+          "beginSlow": 28.2,
+          "endSlow": 28.94,
+          "offsetSlow": -0.21
+        }
+      ],
+      "msg": null,
+      "beginNormal": 51.04,
+      "endNormal": 28.9,
+      "beginSlow": 45.82,
+      "endSlow": 28.94
+    },
+    {
+      "header": false,
+      "words": [
+        {
+          "text": "bad",
+          "IPA": "bʌd",
+          "beginNormal": 94,
+          "endNormal": 94.5,
+          "offsetNormal": -0.12,
+          "beginSlow": 84.91,
+          "endSlow": 85.56,
+          "offsetSlow": -0.1
+        },
+        {
+          "text": "lick",
+          "IPA": "lɪk",
+          "beginNormal": 66.36,
+          "endNormal": 66.89,
+          "offsetNormal": -0.12,
+          "beginSlow": 59.17,
+          "endSlow": 59.86,
+          "offsetSlow": -0.17
+        },
+        {
+          "text": "pin",
+          "IPA": "pɪn",
+          "beginNormal": 116.91,
+          "endNormal": 117.48,
+          "offsetNormal": -0.11,
+          "beginSlow": 105.17,
+          "endSlow": 105.93,
+          "offsetSlow": -0.2
+        },
+        {
+          "text": "but/butt",
+          "IPA": "bʌt/bʌt",
+          "beginNormal": 82.99,
+          "endNormal": 83.53,
+          "offsetNormal": -0.13,
+          "beginSlow": 75.3,
+          "endSlow": 76.03,
+          "offsetSlow": -0.18
+        }
+      ],
+      "msg": null,
+      "beginNormal": 94,
+      "endNormal": 83.53,
+      "beginSlow": 84.91,
+      "endSlow": 76.03
+    },
+    {
+      "header": false,
+      "words": [
+        {
+          "text": "bed",
+          "IPA": "bɛd",
+          "beginNormal": 94.84,
+          "endNormal": 95.47,
+          "offsetNormal": -0.15,
+          "beginSlow": 86.02,
+          "endSlow": 86.78,
+          "offsetSlow": -0.21
+        },
+        {
+          "text": "hot",
+          "IPA": "hɑt",
+          "beginNormal": 44.64,
+          "endNormal": 45.29,
+          "offsetNormal": -0.28,
+          "beginSlow": 41.18,
+          "endSlow": 41.84,
+          "offsetSlow": -0.21
+        },
+        {
+          "text": "track",
+          "IPA": "træk",
+          "beginNormal": 100.83,
+          "endNormal": 101.32,
+          "offsetNormal": -0.08,
+          "beginSlow": 90.98,
+          "endSlow": 91.63,
+          "offsetSlow": -0.15
+        },
+        {
+          "text": "hat",
+          "IPA": "hæt",
+          "beginNormal": 42.89,
+          "endNormal": 43.39,
+          "offsetNormal": -0.11,
+          "beginSlow": 38.65,
+          "endSlow": 39.31,
+          "offsetSlow": -0.18
+        },
+        {
+          "text": "pun",
+          "IPA": "pʌn",
+          "beginNormal": 117.86,
+          "endNormal": 118.4,
+          "offsetNormal": -0.11,
+          "beginSlow": 106.43,
+          "endSlow": 107.15,
+          "offsetSlow": -0.19
+        }
+      ],
+      "msg": null,
+      "beginNormal": 94.84,
+      "endNormal": 118.4,
+      "beginSlow": 86.02,
+      "endSlow": 107.15
+    },
+    {
+      "header": false,
+      "words": [
+        {
+          "text": "sud",
+          "IPA": "sud",
+          "beginNormal": 75.58,
+          "endNormal": 76.15,
+          "offsetNormal": -0.2,
+          "beginSlow": 68,
+          "endSlow": 68.74,
+          "offsetSlow": -0.28
+        }
+      ],
+      "msg": null,
+      "beginNormal": 75.58,
+      "endNormal": 76.15,
+      "beginSlow": 68,
+      "endSlow": 68.74
+    },
+    {
+      "header": false,
+      "words": [
+        {
+          "text": "gnat",
+          "IPA": "næt",
+          "beginNormal": 24.26,
+          "endNormal": 24.85,
+          "offsetNormal": -0.12,
+          "beginSlow": 22.75,
+          "endSlow": 23.53,
+          "offsetSlow": -0.22
+        }
+      ],
+      "msg": null
+    },
+    {
+      "header": true,
+      "words": [
+        {
+          "text": "short a",
+          "IPA": "æ",
+          "beginNormal": 7.8,
+          "endNormal": 8.72,
+          "offsetNormal": -0.18,
+          "beginSlow": 7.88,
+          "endSlow": 8.8,
+          "offsetSlow": -0.18
+        },
+        {
+          "text": "cat",
+          "IPA": "kæt",
+          "beginNormal": 58,
+          "endNormal": 58.52,
+          "offsetNormal": -0.08,
+          "beginSlow": 51.65,
+          "endSlow": 52.33,
+          "offsetSlow": -0.09
+        },
+        {
+          "text": "tin",
+          "IPA": "tɪn",
+          "beginNormal": 109.68,
+          "endNormal": 110.24,
+          "offsetNormal": -0.07,
+          "beginSlow": 99.28,
+          "endSlow": 100.01,
+          "offsetSlow": -0.12
+        },
+        {
+          "text": "ham",
+          "IPA": "hæm",
+          "beginNormal": 87.18,
+          "endNormal": 87.69,
+          "offsetNormal": -0.06,
+          "beginSlow": 78.43,
+          "endSlow": 79.11,
+          "offsetSlow": -0.12
+        },
+        {
+          "text": "lack",
+          "IPA": "læk",
+          "beginNormal": 65.45,
+          "endNormal": 65.98,
+          "offsetNormal": -0.09,
+          "beginSlow": 57.96,
+          "endSlow": 58.66,
+          "offsetSlow": -0.11
+        },
+        {
+          "text": "him",
+          "IPA": "hɪm",
+          "beginNormal": 89.12,
+          "endNormal": 89.59,
+          "offsetNormal": -0.06,
+          "beginSlow": 81.02,
+          "endSlow": 81.65,
+          "offsetSlow": -0.08
+        }
+      ],
+      "msg": "Listen to and repeat each minimal set.",
+      "beginNormal": 7.8,
+      "endNormal": 89.59,
+      "beginSlow": 7.88,
+      "endSlow": 81.65
+    },
+    {
+      "header": false,
+      "words": [
+        {
+          "text": "pan",
+          "IPA": "pæn",
+          "beginNormal": 115.1,
+          "endNormal": 115.64,
+          "offsetNormal": -0.1,
+          "beginSlow": 102.75,
+          "endSlow": 103.47,
+          "offsetSlow": -0.05
+        },
+        {
+          "text": "stock",
+          "IPA": "stɑk",
+          "beginNormal": 52.05,
+          "endNormal": 52.69,
+          "offsetNormal": -0.29,
+          "beginSlow": 47.35,
+          "endSlow": 48.19,
+          "offsetSlow": -0.36
+        },
+        {
+          "text": "truck",
+          "IPA": "trʌk",
+          "beginNormal": 103.67,
+          "endNormal": 104.18,
+          "offsetNormal": -0.07,
+          "beginSlow": 94.77,
+          "endSlow": 95.45,
+          "offsetSlow": -0.14
+        }
+      ],
+      "msg": null,
+      "beginNormal": 115.1,
+      "endNormal": 104.18,
+      "beginSlow": 102.75,
+      "endSlow": 95.45
+    },
+    {
+      "header": false,
+      "words": [
+        {
+          "text": "hem",
+          "IPA": "hɛm",
+          "beginNormal": 88.06,
+          "endNormal": 88.6,
+          "offsetNormal": -0.1,
+          "beginSlow": 79.61,
+          "endSlow": 80.32,
+          "offsetSlow": -0.18
+        }
+      ],
+      "msg": "Short vowel minimal sets.",
+      "beginNormal": 88.06,
+      "endNormal": 88.6,
+      "beginSlow": 79.61,
+      "endSlow": 80.32
+    },
+    {
+      "header": false,
+      "words": [
+        {
+          "text": "puck",
+          "IPA": "pʌk",
+          "beginNormal": 19.24,
+          "endNormal": 19.71,
+          "offsetNormal": -0.11,
+          "beginSlow": 20.5,
+          "endSlow": 21.13,
+          "offsetSlow": -0.14
+        }
+      ],
+      "msg": null,
+      "beginNormal": 19.24,
+      "endNormal": 19.71,
+      "beginSlow": 20.5,
+      "endSlow": 21.13
+    },
+    {
+      "header": false,
+      "words": [
+        {
+          "text": "bit",
+          "IPA": "bɪt",
+          "beginNormal": 82.03,
+          "endNormal": 82.53,
+          "offsetNormal": -0.12,
+          "beginSlow": 74.02,
+          "endSlow": 74.68,
+          "offsetSlow": -0.16
+        },
+        {
+          "text": "pot",
+          "IPA": "pɑt",
+          "beginNormal": 36.57,
+          "endNormal": 37.07,
+          "offsetNormal": -0.1,
+          "beginSlow": 34.86,
+          "endSlow": 35.53,
+          "offsetSlow": -0.16
+        },
+        {
+          "text": "sod",
+          "IPA": "sɑd",
+          "beginNormal": 74.59,
+          "endNormal": 75.22,
+          "offsetNormal": -0.18,
+          "beginSlow": 66.68,
+          "endSlow": 67.52,
+          "offsetSlow": -0.25
+        },
+        {
+          "text": "pick",
+          "IPA": "pɪk",
+          "beginNormal": 17.39,
+          "endNormal": 18.01,
+          "offsetNormal": -0.09,
+          "beginSlow": 18.02,
+          "endSlow": 18.63,
+          "offsetSlow": -0.14
+        },
+        {
+          "text": "pet",
+          "IPA": "pɛt",
+          "beginNormal": 34.63,
+          "endNormal": 35.09,
+          "offsetNormal": -0.1,
+          "beginSlow": 32.27,
+          "endSlow": 32.89,
+          "offsetSlow": -0.17
+        },
+        {
+          "text": "kit",
+          "IPA": "kɪt",
+          "beginNormal": 59,
+          "endNormal": 59.48,
+          "offsetNormal": -0.08,
+          "beginSlow": 52.98,
+          "endSlow": 53.61,
+          "offsetSlow": -0.07
+        },
+        {
+          "text": "nick",
+          "IPA": "nɪk",
+          "beginNormal": 124.08,
+          "endNormal": 124.6,
+          "offsetNormal": -0.14,
+          "beginSlow": 111.55,
+          "endSlow": 112.24,
+          "offsetSlow": -0.18
+        },
+        {
+          "text": "ten",
+          "IPA": "tɛn",
+          "beginNormal": 108.76,
+          "endNormal": 109.32,
+          "offsetNormal": -0.1,
+          "beginSlow": 98.04,
+          "endSlow": 98.79,
+          "offsetSlow": -0.21
+        },
+        {
+          "text": "trick",
+          "IPA": "trɪk",
+          "beginNormal": 102.67,
+          "endNormal": 103.1,
+          "offsetNormal": -0.07,
+          "beginSlow": 93.44,
+          "endSlow": 94.02,
+          "offsetSlow": -0.08
+        },
+        {
+          "text": "short u",
+          "IPA": "ju",
+          "beginNormal": 13.14,
+          "endNormal": 14.06,
+          "offsetNormal": -0.18,
+          "beginSlow": 13.23,
+          "endSlow": 14.14,
+          "offsetSlow": -0.18
+        }
+      ],
+      "msg": null,
+      "beginNormal": 82.03,
+      "endNormal": 14.06,
+      "beginSlow": 74.02,
+      "endSlow": 14.14
+    },
+    {
+      "header": false,
+      "words": [
+        {
+          "text": "not/knot",
+          "IPA": "nɑt/nɑt",
+          "beginNormal": 27.31,
+          "endNormal": 27.91,
+          "offsetNormal": -0.13,
+          "beginSlow": 26.81,
+          "endSlow": 27.61,
+          "offsetSlow": -0.2
+        },
+        {
+          "text": "pen",
+          "IPA": "pɛn",
+          "beginNormal": 116.02,
+          "endNormal": 116.54,
+          "offsetNormal": -0.1,
+          "beginSlow": 103.98,
+          "endSlow": 104.67,
+          "offsetSlow": -0.07
+        },
+        {
+          "text": "knack",
+          "IPA": "næk",
+          "beginNormal": 122.23,
+          "endNormal": 122.77,
+          "offsetNormal": -0.17,
+          "beginSlow": 109.08,
+          "endSlow": 109.79,
+          "offsetSlow": -0.13
+        },
+        {
+          "text": "ton",
+          "IPA": "tʌn",
+          "beginNormal": 110.62,
+          "endNormal": 111.12,
+          "offsetNormal": -0.07,
+          "beginSlow": 100.52,
+          "endSlow": 101.18,
+          "offsetSlow": -0.06
+        }
+      ],
+      "msg": null,
+      "beginNormal": 27.31,
+      "endNormal": 111.12,
+      "beginSlow": 26.81,
+      "endSlow": 101.18
+    },
+    {
+      "header": false,
+      "words": [
+        {
+          "text": "cot",
+          "IPA": "kɑt",
+          "beginNormal": 60.02,
+          "endNormal": 60.56,
+          "offsetNormal": -0.11,
+          "beginSlow": 54.34,
+          "endSlow": 55.05,
+          "offsetSlow": -0.11
+        },
+        {
+          "text": "bid",
+          "IPA": "bɪd",
+          "beginNormal": 95.8,
+          "endNormal": 96.3,
+          "offsetNormal": -0.12,
+          "beginSlow": 87.29,
+          "endSlow": 87.96,
+          "offsetSlow": -0.18
+        },
+        {
+          "text": "sad",
+          "IPA": "sæd",
+          "beginNormal": 72.66,
+          "endNormal": 73.27,
+          "offsetNormal": -0.16,
+          "beginSlow": 64.1,
+          "endSlow": 64.91,
+          "offsetSlow": -0.27
+        }
+      ],
+      "msg": null
+    }
+  ],
+  "index": "Lesson 1",
+  "name": "Lesson 2.14.1",
+  "voiceFile": ".mp3",
+  "slowVoiceFile": "_SLOW.mp3"
+}

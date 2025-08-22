@@ -39,8 +39,25 @@ async function fetchAllRecords(tableName, pageSize = 100) {
   return all
 }
 
+function parseCsvLessons(envVal) {
+  if (!envVal) return []
+  return String(envVal)
+    .split(',')
+    .map(s => s.trim())
+    .filter(Boolean)
+}
+
 export default {
   async getLessonRecordsByTable(tableName) {
     return await fetchAllRecords(tableName)
+  },
+  async listLessonsFromIndex() {
+    const indexTable = import.meta.env.VITE_AIRTABLE_INDEX_TABLE
+    if (indexTable) {
+      return await fetchAllRecords(indexTable)
+    }
+    // Fallback: env CSV
+    const csv = parseCsvLessons(import.meta.env.VITE_AIRTABLE_LESSONS_LIST)
+    return csv.map(id => ({ id, fields: { table: id, title: '' } }))
   }
 }

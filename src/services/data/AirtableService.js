@@ -4,6 +4,7 @@
 
 const API_KEY = import.meta.env.VITE_AIRTABLE_API_KEY
 const BASE_ID = import.meta.env.VITE_AIRTABLE_BASE_ID
+const VIEW = import.meta.env.VITE_AIRTABLE_VIEW || 'Grid view'
 
 function assertEnv() {
   if (!API_KEY) throw new Error('VITE_AIRTABLE_API_KEY not configured')
@@ -13,7 +14,8 @@ function assertEnv() {
 async function fetchAllRecords(tableName, pageSize = 100) {
   assertEnv()
   const encodedTable = encodeURIComponent(tableName)
-  let url = `https://api.airtable.com/v0/${BASE_ID}/${encodedTable}?pageSize=${pageSize}`
+  const encodedView = encodeURIComponent(VIEW)
+  let url = `https://api.airtable.com/v0/${BASE_ID}/${encodedTable}?pageSize=${pageSize}&view=${encodedView}`
   const headers = {
     Authorization: `Bearer ${API_KEY}`,
   }
@@ -28,7 +30,7 @@ async function fetchAllRecords(tableName, pageSize = 100) {
     const json = await res.json()
     if (Array.isArray(json.records)) all.push(...json.records)
     if (json.offset) {
-      url = `https://api.airtable.com/v0/${BASE_ID}/${encodedTable}?pageSize=${pageSize}&offset=${json.offset}`
+      url = `https://api.airtable.com/v0/${BASE_ID}/${encodedTable}?pageSize=${pageSize}&view=${encodedView}&offset=${json.offset}`
     } else {
       url = ''
     }

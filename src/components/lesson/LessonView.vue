@@ -225,8 +225,6 @@ export default {
       }
 
       currSlice = 0
-      prevSlice = 0
-      nextSlice = 0
       currentPlayingWord = -1
       timerNextEvent = 0
 

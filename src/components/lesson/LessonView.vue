@@ -554,15 +554,52 @@ export default {
       return null
     },
 
-    loadLessonAudio () {
+    encodeStaticUrl (fileName) {
+      return encodeURI(`statics/${fileName}`)
+    },
+
+    async fileExists (url) {
+      try {
+        const res = await fetch(url, { method: 'HEAD' })
+        return res.ok
+      } catch (e) {
+        return false
+      }
+    },
+
+    async loadLessonAudio () {
       const fileName = this.getCurrentVoiceFileName()
       if (!fileName || !this.audio) return
-      const url = `statics/${fileName}`
+      let url = this.encodeStaticUrl(fileName)
       try {
+        let ok = await this.fileExists(url)
+        if (!ok) {
+          this.notifyUser(`Audio file not found: ${fileName}`, true)
+          // Fallback: if slow requested, try normal voice file
+          if (this.slowVoice) {
+            const fallbackName = this.lesson?.lessonMeta?.voiceFile || lessonFromGSheet.voiceFile
+            if (fallbackName && fallbackName !== fileName) {
+              const fallbackUrl = this.encodeStaticUrl(fallbackName)
+              const ok2 = await this.fileExists(fallbackUrl)
+              if (ok2) {
+                url = fallbackUrl
+                this.slowVoice = false
+                this.notifyUser('Falling back to normal speed audio')
+              } else {
+                return
+              }
+            } else {
+              return
+            }
+          } else {
+            return
+          }
+        }
         this.audio.load(url)
       } catch (e) {
         // eslint-disable-next-line no-console
         console.warn('Failed to load voice track:', url, e)
+        this.notifyUser('Failed to load voice track', true)
       }
     },
 

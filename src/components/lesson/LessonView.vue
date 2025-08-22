@@ -103,7 +103,6 @@ async function loadLessonFromSheet (argLesson) {
 
 var currentLessonHasHeader = false
 var currentLesson = 0
-var fileVoiceTrack = "statics/2.14.1 Ex. Short Vowels Minimal Sets.mp3"
 var currSlice = 0
 var currentPlayingWord = -1
 var timerNextEvent = 0
@@ -229,6 +228,9 @@ export default {
       // Build slicesBar based on store slices length
       const len = baseSlices.length
       this.slicesBar = Array.from({ length: len }, (_, i) => i)
+
+      // Load corresponding voice track based on current lesson and speed
+      this.loadLessonAudio()
     })
 
     EventBus.$on("fileChosen", argFileList => {
@@ -314,7 +316,8 @@ export default {
     },
 
     changeVoiceVelocity (argOptionSlow) {
-      /* placeholder kept for parity */
+      this.slowVoice = !!argOptionSlow
+      this.loadLessonAudio()
     },
 
     handleSwipe ({ evt, ...info }) {
@@ -536,7 +539,31 @@ export default {
         responsive: true,
         interact: false
       })
-      this.audio.load(fileVoiceTrack)
+    },
+
+    getCurrentVoiceFileName () {
+      // Prefer store lesson meta
+      const meta = this.lesson?.lessonMeta
+      if (meta && (meta.voiceFile || meta.slowVoiceFile)) {
+        return this.slowVoice ? meta.slowVoiceFile : meta.voiceFile
+      }
+      // Fallback to legacy object populated after load
+      if (lessonFromGSheet && (lessonFromGSheet.voiceFile || lessonFromGSheet.slowVoiceFile)) {
+        return this.slowVoice ? lessonFromGSheet.slowVoiceFile : lessonFromGSheet.voiceFile
+      }
+      return null
+    },
+
+    loadLessonAudio () {
+      const fileName = this.getCurrentVoiceFileName()
+      if (!fileName || !this.audio) return
+      const url = `statics/${fileName}`
+      try {
+        this.audio.load(url)
+      } catch (e) {
+        // eslint-disable-next-line no-console
+        console.warn('Failed to load voice track:', url, e)
+      }
     },
 
     muteSoundTrack () {

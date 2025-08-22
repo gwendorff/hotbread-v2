@@ -89,7 +89,6 @@ var shCtrl = false
 var maxWordsPerSlice = 5
 
 var lessonFromGSheet = { hasHeader: false, slices: [], index: '' }
-var lessonIndex = ''
 
 var animation
 
@@ -97,12 +96,6 @@ function keyOK (argCollection, argProperty) {
   return Object.keys(argCollection).includes(argProperty)
 }
 
-function strToDouble (argString) {
-  let result = parseFloat(argString.replace(/,/g, '.'))
-  result = isNaN(result) ? 0.0 : result
-  result = typeof (result) === "undefined" ? 0.0 : result
-  return result
-}
 
 async function loadLessonFromSheet (argLesson) {
   const { loadLessonByIndex } = useLessonData()
@@ -127,8 +120,6 @@ var currentLessonHasHeader = false
 var currentLesson = 0
 var fileVoiceTrack = "statics/2.14.1 Ex. Short Vowels Minimal Sets.mp3"
 var currSlice = 0
-var prevSlice = 0
-var nextSlice = 0
 var currentPlayingWord = -1
 var timerNextEvent = 0
 

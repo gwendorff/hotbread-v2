@@ -50,6 +50,12 @@ export default function useLessonData() {
       const records = await AirtableService.getLessonRecordsByTable(tableName)
       const rawRows = mapAirtableRecordsToRawRows(records, { tableName })
       const parsed = parseLessonData(rawRows)
+      // TEMP: log JSON of current lesson loaded from Airtable
+      try {
+        // Avoid logging secrets; only lesson data
+        // eslint-disable-next-line no-console
+        console.log('[Airtable] Current lesson (normalized):\n', JSON.stringify(parsed, null, 2))
+      } catch (_) {}
       lessonStore.setLesson(parsed)
       return parsed
     } catch (e) {

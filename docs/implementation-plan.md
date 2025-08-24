@@ -236,6 +236,8 @@ Validaciones:
 
 ## 7) Audio con WaveSurfer.js v6.6.4
 
+- Manejo robusto de errores de decodificación: la carga de audio ahora espera explícitamente a los eventos `ready`/`error` de WaveSurfer antes de continuar. Si ocurre un error de decodificación o el recurso no es audio válido, se limpia el estado, se notifica al usuario y, en caso de estar en modo lento, se intenta un fallback automático al archivo de velocidad normal. Si ambos fallan, se revierte la lección a la previa efectiva.
+
 - Encapsular configuración (plugins, opciones de render) en `WaveSurferService.js`.
 - Normalizar eventos: `ready`, `audioprocess`, `seek`, `finish` -> reenviar por mitt o actualizar stores.
 - Asegurar destrucción adecuada en `beforeUnmount`/`onBeforeUnmount` del componente que aloja WaveSurfer.
@@ -391,14 +393,23 @@ Total: 6–12 días, según complejidad de componentes UI y pulido final.
 - [x] Stores de Pinia integrados y probados (lessonStore, audioStore, uiStore + tests)
 - [x] Limpieza final sin warnings/errores en consola (en progreso; principales warnings resueltos)
 - [x] Documentación de módulos actualizada (este documento)
-- [ ] Integración con Airtable detrás de feature flag y fallback a fixtures
-- [ ] Pruebas unitarias del mapeador Airtable → parseLessonData
+- [x] Integración con Airtable detrás de feature flag y fallback a fixtures
+- [x] Pruebas unitarias del mapeador Airtable → parseLessonData
 - [x] Componente `LessonNav.vue` y flujo de navegación entre lecciones integrado en `LessonView`
-- [ ] Lista de lecciones desde `VITE_AIRTABLE_INDEX_TABLE` (mapper + servicio) y persistencia de lección actual
-- [ ] Deep-link opcional `?lesson=ID`
+- [x] Lista de lecciones desde `VITE_AIRTABLE_INDEX_TABLE` (mapper + servicio) y persistencia de lección actual
+- [x] Deep-link opcional `?lesson=ID`
 
 
 ## 16) Referencias técnicas útiles
+
+
+## 17) Próximos pasos (prioridad)
+
+- Prioridad: Obtener la lista completa de lecciones desde Airtable y robustecer el índice.
+  - Verificar paginación (offset) en `AirtableService.listLessonsFromIndex()` y tolerancia a errores de red.
+  - Asegurar mapeo y ordenación en `mapIndexRecordsToLessonList()`; usar `order` si existe, de lo contrario respetar el orden del view.
+  - Filtrar por `active !== false` y tratar títulos vacíos con etiquetas por defecto.
+  - Añadir pruebas unitarias del mapeo del índice y (opcional) test de integración con múltiples páginas.
 
 - AnimeJS v4: named exports `animate`, `createTimeline`.
 - WaveSurfer.js v6: API estable para crear, cargar y escuchar eventos.
